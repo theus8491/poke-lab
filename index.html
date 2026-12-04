@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="#d8213a" name="theme-color"/>
+<link rel="manifest" href="./manifest.webmanifest"/>
+<title>Pokémon Trainer Lab</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=VT323&amp;display=swap" rel="stylesheet"/>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+:root{
+  --red:#d8213a; --red2:#ba1831; --deep:#64101f; --yellow:#ffd35a;
+  --cream:#fff0c2; --screen:#dce8c6; --screen2:#f7f8e9; --ink:#26392f;
+  --line:#304438; --shadow:#83917b;
+}
+*{box-sizing:border-box}
+html{background:#080c16}
+body{
+  margin:0; min-height:100vh;
+  background:radial-gradient(circle,#1d2638,#080c16 72%);
+  color:var(--ink); font-family:'VT323',monospace; font-size:21px; padding:16px 10px;
+}
+.bg-orb,.pokeball-bg{display:none}
+
+.app-shell{
+  width:min(1400px,100%);
+  margin:0 auto;
+  background:linear-gradient(rgba(216,33,58,.80), rgba(216,33,58,.80));
+  border:10px solid var(--yellow);
+  box-shadow:0 0 0 5px var(--red),0 0 0 9px #721326,12px 15px 0 #000;
+  overflow:hidden;
+}
+.app-shell:before{
+  content:'BAIANO STORE  •  POKÉMON TRAINER LAB  •  POKÉMON';
+  display:block; padding:10px 16px; background:#e9344b; border-bottom:4px solid var(--yellow);
+  color:var(--cream); font:700 21px 'VT323',monospace; letter-spacing:1px;
+}
+.topbar{
+  padding:12px 16px; border-bottom:4px solid var(--yellow);
+  background:rgba(216,33,58,.85); display:flex; min-height:76px;
+  align-items:center; justify-content:space-between;
+}
+.brand{color:var(--cream); font-family:'VT323',monospace; display:flex; align-items:center; gap:10px;}
+.brand-ball{
+  display:grid; place-items:center; width:48px; height:48px; border:4px solid var(--deep);
+  border-radius:0; background:#f1e7bf; color:var(--red); box-shadow:4px 4px 0 #791427;
+}
+.brand b{font-size:30px; text-shadow:2px 2px #791427}
+.brand small{font:9px 'Press Start 2P',monospace; color:var(--cream)}
+.topbar nav{gap:7px}
+.topbar nav a,.nav-login{
+  border:3px solid #8a1528; background:var(--red2); color:var(--cream);
+  box-shadow:3px 3px 0 #731123; padding:9px 14px; font:700 21px 'VT323',monospace; text-decoration:none;
+}
+.nav-login{background:var(--yellow); color:var(--deep); border-color:var(--deep)}
+
+.hero{
+  margin:0; border:0; border-bottom:4px solid var(--yellow); border-radius:0;
+  background:linear-gradient(rgba(35,58,50,.82), rgba(23,35,29,.82));
+  min-height:285px; padding:42px 28px;
+  display:flex; flex-direction:column; justify-content:center; position:relative;
+  color:var(--cream);
+}
+.hero-copy{max-width:700px;}
+.hero h1{font:24px/1.8 'Press Start 2P',monospace; letter-spacing:0; color:#f3edcf; margin:14px 0}
+.hero h1 span{color:#ff6471}
+.hero p{font:25px/1.2 'VT323',monospace; color:#dce8c6}
+.eyebrow{
+  display:inline-block; border:2px solid var(--yellow); background:#243c32; color:#ffdf77;
+  padding:7px 10px; box-shadow:3px 3px 0 #101a18; font:700 18px 'VT323',monospace; letter-spacing:2px;
+}
+.hero-stats{display:flex; gap:25px; margin-top:24px}
+.hero-stats b{display:block; color:var(--yellow); font-size:27px}
+.hero-stats small{color:#dce8c6}
+.hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;box-shadow:none;opacity:.52;z-index:0}.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(23,35,29,.55),rgba(23,35,29,.72));z-index:1;pointer-events:none}.hero-copy{position:relative;z-index:2}.hero-photo+ .hero-title{z-index:2}
+.hero-title{
+  position:absolute; right:40px; bottom:40px; text-align:right;
+  font:12px 'Press Start 2P'; color:var(--cream); opacity:0.8;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.workspace{
+  margin:0; border:0; border-left:4px solid #50101b; border-right:4px solid #50101b;
+  border-radius:0; background:rgba(220,232,198,.95); box-shadow:inset 0 0 0 4px #aab995;
+}
+.tabs{
+  display:flex; gap:7px; overflow:auto; padding:12px;
+  background:rgba(216,33,58,.9); border-bottom:4px solid var(--yellow);
+}
+.tab{
+  white-space:nowrap; border:3px solid #8a1528; border-radius:0; background:var(--red2);
+  color:var(--cream); box-shadow:3px 3px 0 #731123; padding:9px 14px;
+  font:700 21px 'VT323',monospace; cursor:pointer;
+}
+.tab.active{background:var(--yellow); color:var(--deep); border-color:var(--deep)}
+.panel{display:none; padding:24px}
+.panel.active{display:block}
+.section-head{
+  display:flex; align-items:flex-end; justify-content:space-between; gap:12px;
+  border-bottom:3px dashed #83917b; padding-bottom:15px; margin-bottom:18px;
+}
+.section-head h2{margin:7px 0 0; font:18px/1.6 'Press Start 2P',monospace; color:var(--deep)}
+
+.form-card,.result{
+  border:4px solid var(--line); border-radius:0; background:var(--screen2);
+  box-shadow:4px 4px 0 var(--shadow); padding:20px;
+}
+.form-card label{display:block; font-weight:700; margin-bottom:15px}
+.form-card input,.form-card select,.form-card textarea,.modal-card input{
+  width:100%; display:block; margin-top:5px; border:3px solid #687b61; border-radius:0;
+  background:#fff; padding:10px; color:var(--ink); font:22px 'VT323';
+}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:15px}
+.btn{
+  border:3px solid var(--deep); border-radius:0; padding:10px 16px;
+  font:700 21px 'VT323'; cursor:pointer; box-shadow:3px 3px 0 #81152a;
+}
+.btn.primary{background:var(--red); color:#fff}
+.btn.full{width:100%; margin-top:18px}
+.hidden{display:none!important}
+
+.modal{position:fixed; inset:0; display:grid; place-items:center; background:#080c16dd; z-index:10; padding:16px}
+.modal-card{
+  position:relative; width:min(420px,100%); padding:24px; border:4px solid var(--line);
+  border-radius:0; background:var(--screen); box-shadow:8px 8px 0 #111;
+}
+.modal-card h2{font:15px/1.6 'Press Start 2P'; color:var(--deep)}
+.close{position:absolute; right:12px; top:10px; border:3px solid var(--deep); border-radius:0; background:var(--red); color:#fff; font-size:24px}
+.login-msg{color:var(--red); font-weight:700; margin-top:10px}
+
+.usage-guide{margin:16px 0; border:3px solid #2b2b2b; background:#fff8d6; box-shadow:4px 4px 0 #2b2b2b; color:#2b2b2b}
+.usage-guide summary{cursor:pointer; padding:14px 16px; color:#c62828; font-weight:700}
+.usage-guide div{padding:4px 18px 16px}
+
+.poke-api-card{display:none; margin:12px 0; padding:14px; background:#cbd8b4; border:4px solid #304438; box-shadow:4px 4px 0 #83917b}
+.poke-api-card.show{display:grid; grid-template-columns:100px 1fr; gap:12px; align-items:center}
+.poke-api-card img{width:96px; height:96px; image-rendering:pixelated; background:#f7f8e9; border:3px solid #687b61}
+.poke-api-card h3{margin:0; color:#671324; font-size:25px; text-transform:capitalize}
+.poke-types{display:flex; gap:5px; flex-wrap:wrap}
+.poke-types span{background:#d8213a; color:#fff; border:2px solid #671324; padding:3px 7px; font-size:16px}
+.poke-base-stats{display:flex; gap:5px; flex-wrap:wrap; margin-top:6px}
+.poke-base-stats span{background:#f7f8e9; border:2px solid #83917b; padding:2px 5px; font-size:15px}
+.poke-moves{margin-top:7px; color:#26392f; font-size:17px}
+
+.poke-search-wrap{position:relative}
+.poke-suggestions{position:absolute;z-index:4;left:0;right:0;top:100%;display:none;background:#f7f8e9;border:3px solid #304438;box-shadow:4px 4px 0 #83917b;max-height:220px;overflow:auto}
+.poke-suggestions.show{display:block}
+.poke-suggestions button{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:2px solid #cbd8b4;background:#f7f8e9;color:#26392f;text-align:left;padding:6px 12px;font:20px 'VT323';cursor:pointer}.poke-suggestions button img{width:42px;height:42px;object-fit:contain;image-rendering:pixelated;background:#dce8c6;border:2px solid #83917b}
+.poke-suggestions button:hover{background:#ffd35a}
+
+.move-list{display:flex; flex-wrap:wrap; gap:7px; margin-top:10px;}
+.move{border:2px solid #304438; background:#fff0c2; padding:5px 9px; font-size:18px;}
+
+.raid-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(160px, 1fr)); gap:15px; margin-top:20px;}
+.raid-card{
+  border:4px solid var(--line); background:var(--screen2); padding:15px; 
+  text-align:center; box-shadow:4px 4px 0 var(--shadow); cursor:pointer; 
+  transition:all 0.1s; display:flex; flex-direction:column; align-items:center; justify-content:center;
+}
+.raid-card:hover{
+  background:var(--yellow); transform:translate(-2px, -2px); 
+  box-shadow:6px 6px 0 var(--shadow); border-color:var(--deep);
+}
+.raid-card img{width:96px; height:96px; image-rendering:pixelated; margin-bottom:10px; filter:drop-shadow(2px 2px 0 rgba(0,0,0,0.2));}
+.raid-card strong{display:block; font-size:22px; color:var(--deep); text-transform:capitalize;}
+.raid-card span{font-size:16px; color:#c62828; margin-top:5px; font-weight:bold;}
+
+/* TM CATALOG */
+.tm-toolbar{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; align-items:flex-end}
+.tm-toolbar input[type="text"],.tm-toolbar select{
+  border:3px solid #687b61; background:#fff; padding:10px; font:20px 'VT323'; color:var(--ink);
+}
+.tm-toolbar input[type="text"]{flex:1; min-width:200px}
+.tm-register-box{
+  background:#cbd8b4; border:4px solid #304438; padding:15px; margin-bottom:20px;
+  box-shadow:4px 4px 0 #83917b;
+}
+.tm-register-box textarea{
+  width:100%; height:100px; border:3px solid #687b61; padding:10px; font:18px 'VT323';
+  resize:vertical; margin-bottom:10px;
+}
+.tm-register-actions{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+.tm-register-actions span{font-weight:700; color:var(--deep); font-size:18px;}
+.tm-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px}
+
+/* Estilos do card da TM */
+.tm-card{
+  border:3px solid var(--line); background:var(--screen2); padding:12px;
+  box-shadow:3px 3px 0 var(--shadow); display:flex; gap:10px; align-items:flex-start;
+  position:relative; transition: all 0.2s;
+}
+.tm-card.today-tm {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(216,33,58,0.3), 4px 4px 0 var(--red);
+  background: #fff8f8;
+}
+.tm-card .tm-info{flex:1; min-width:0}
+.tm-card .tm-name{font-weight:700; color:var(--deep); font-size:20px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+.tm-card .tm-meta{font-size:16px; color:#26392f; margin-top:3px}
+.tm-card .tm-meta b{color:#671324}
+.tm-card .tm-next{font-size:15px; margin-top:4px; color:#8a1528; font-weight:700}
+.tm-card .tm-next.today{color:#d8213a}
+
+.tm-badge-today {
+  background:var(--red); color:#fff; font-size:12px; padding:2px 6px;
+  border:2px solid var(--deep); border-radius:4px; text-transform:uppercase;
+  font-family:'Press Start 2P', monospace; letter-spacing:1px; margin-left:auto;
+}
+.btn-remove-tm {
+  position:absolute; top:8px; right:8px; background:#d3dfb9; border:2px solid var(--line);
+  color:var(--deep); border-radius:50%; width:24px; height:24px; display:flex;
+  align-items:center; justify-content:center; font-weight:bold; cursor:pointer;
+  font-size:16px; line-height:1; padding:0; transition: all 0.1s;
+}
+.btn-remove-tm:hover {
+  background:var(--red); color:#fff; border-color:var(--deep);
+}
+
+.tm-missing-bar{margin:16px 0;padding:14px;background:#fff8d6;border:4px solid var(--deep);box-shadow:4px 4px 0 var(--shadow)}.tm-missing-bar strong{display:block;color:var(--deep);font-size:21px;margin-bottom:8px}.tm-missing-list{display:flex;flex-wrap:wrap;gap:6px}.tm-missing-chip{background:#fff;border:2px solid var(--red);color:var(--deep);padding:4px 8px;font-size:17px}.cal-tms span.missing-tm{background:#fff0c2;border-color:var(--red);box-shadow:2px 2px 0 rgba(216,33,58,.35);font-weight:700}.cal-tms span.owned-tm{opacity:.55}
+/* CALENDAR */
+.cal-controls{margin-bottom:20px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+.cal-controls label{font-weight:700; cursor:pointer; display:flex; align-items:center; gap:8px; background:var(--yellow); padding:8px 12px; border:3px solid var(--deep); box-shadow:3px 3px 0 #81152a;}
+.cal-controls input[type="checkbox"]{width:20px; height:20px; cursor:pointer;}
+.cal-day{
+  border:3px solid var(--line); background:var(--screen2); padding:12px;
+  box-shadow:3px 3px 0 var(--shadow); margin-bottom:10px;
+}
+.cal-day.today{border-color:var(--deep); background:var(--yellow)}
+.cal-day h4{margin:0 0 6px; font-size:20px; color:var(--deep); display:flex; justify-content:space-between; align-items:center}
+.cal-day h4 .badge{background:var(--red); color:#fff; font-size:14px; padding:2px 8px; border:2px solid var(--deep)}
+.cal-tms{display:flex; flex-wrap:wrap; gap:5px}
+.cal-tms span{
+  background:#f7f8e9; border:2px solid #83917b; padding:2px 6px; font-size:15px;
+  display:inline-flex; align-items:center; gap:4px;
+}
+.cal-tms img{width:18px; height:18px; image-rendering:pixelated}
+
+/* RELÓGIO */
+.clock-container {
+  text-align: right; font-size: 16px; color: var(--cream); margin-top: 5px;
+  background: rgba(0,0,0,0.2); padding: 4px 8px; border-radius: 4px; display: inline-block;
+}
+
+@media(max-width:800px){
+  .hero{padding:28px 16px;}
+  .hero-title{position:static; text-align:left; margin-top:20px}.hero-photo{position:absolute;inset:0;width:100%;max-width:none;height:100%;margin:0;opacity:.45}
+  .two-col{grid-template-columns:1fr}
+  .poke-api-card.show{grid-template-columns:1fr;}
+  .raid-grid{grid-template-columns:repeat(auto-fill,minmax(130px, 1fr));}
+}
+@media(max-width:560px){
+  body{padding:7px 5px}
+  .app-shell{border-width:5px}
+  .app-shell:before{font-size:15px}
+  .topbar{align-items:flex-start; flex-direction:column; gap:10px}
+  .brand b{font-size:26px}
+  .hero h1{font-size:17px}
+  .hero p{font-size:21px}
+  .hero-stats{flex-wrap:wrap}
+  .panel{padding:15px 10px}
+  .section-head{align-items:flex-start; flex-direction:column}
+  .tm-grid{grid-template-columns:1fr}
+}
+.raid-plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.raid-plan{padding:12px;border:3px solid var(--line);background:#f7f8e9;font-size:19px;line-height:1.2}.raid-plan h5{margin:0 0 9px;font-size:20px;color:var(--deep);line-height:1.3}.raid-plan.buff{border-color:#2e7d32;background:#edf8e9}.raid-plan.debuff{border-color:#c62828;background:#fff0f0}.raid-plan.attack{border-color:#b8860b;background:#fff8d6}.raid-move-row{display:flex!important;align-items:center;gap:8px;margin:7px 0!important;padding:5px;border-bottom:2px dashed #cbd8b4}.raid-move-row img{width:30px;height:30px;object-fit:contain;image-rendering:pixelated;background:#fff;border:2px solid #83917b;flex:none}.raid-move-row b{display:block;color:var(--deep);font-size:19px}.raid-move-row small{display:block;color:#304438;font-size:16px;line-height:1.15}@media(max-width:800px){.raid-plan-grid{grid-template-columns:1fr}}
+
+.pve-tm-title{display:block;margin-bottom:8px;color:var(--deep);font-size:20px}.pve-tm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:8px}.pve-tm-card{display:flex;align-items:center;gap:8px;padding:8px;background:#fff8d6;border:2px solid #83917b;box-shadow:2px 2px 0 #cbd8b4}.pve-tm-card img{width:34px;height:34px;object-fit:contain;image-rendering:pixelated;background:#f7f8e9;border:2px solid #687b61;flex:none}.pve-tm-card b{display:block;color:var(--deep);font-size:18px}.pve-tm-card small{display:block;color:#304438;font-size:15px;line-height:1.1;margin-top:2px}
+
+.pve-tm-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 8px;padding:8px;background:#cbd8b4;border:3px solid #687b61}.pve-tm-filter label{font-weight:700;color:var(--deep)}.pve-tm-filter select{border:3px solid var(--deep);background:#fff8d6;color:var(--ink);padding:6px 9px;font:18px VT323}.pve-tm-empty{grid-column:1/-1;margin:8px 0;color:#8a1528;font-weight:700}
+.pwa-install{margin-left:7px}.pwa-install.hidden{display:none}
+</style></head>
+<body>
+<div class="app-shell">
+<div class="topbar">
+<a class="brand" href="#">
+<span class="brand-ball">◓</span>
+<span><b>Pokémon Trainer Lab</b><br/><small>TRAINER LAB · POKÉMON</small></span>
+</a>
+<nav>
+<button class="nav-login" id="btnLogin">👤 LOGIN</button>
+<button class="nav-login pwa-install hidden" id="btnInstall">📲 INSTALAR APP</button>
+</nav>
+</div>
+<section class="hero">
+<div class="hero-copy">
+<span class="eyebrow">CENTRAL DE DADOS OFICIAIS POKÉMON</span>
+<h1>Bem-vindo,<br/><span>Treinador!</span></h1>
+<p>Analise IV, EV, natureza, golpes e estratégias para PvP, PvE, times e Raid Boss.</p>
+<div class="hero-stats">
+<span><b>304</b><small>TMs IdleDex</small></span>
+<span><b>0–10</b><small>Nota competitiva</small></span>
+<span><b>PvP/PvE</b><small>Modos</small></span>
+</div>
+</div>
+<!-- TROQUE A IMAGEM AQUI: altere somente o valor de src -->
+<img alt="Imagem do Pokémon Lab" class="hero-photo" id="labPhoto" src="pokemon-lab-bg.jpg"/>
+<div class="hero-title">POKÉMON LAB</div>
+</section>
+<div class="workspace">
+<div class="tabs">
+<button class="tab active" data-tab="pve">Ficha PvE</button>
+<button class="tab" data-tab="raids">👑 Raid Bosses (IdleDex)</button>
+<button class="tab" data-tab="tms">📀 Catálogo de TMs</button>
+<button class="tab" data-tab="calendar">📅 Calendário de TMs</button>
+</div>
+<main>
+<section class="panel active" id="pve">
+<details class="usage-guide">
+<summary>Como usar a Ficha Pokémon PvE</summary>
+<div>
+<p style="line-height:1.55">A Ficha PvE ajuda você a preparar um Pokémon para batalhas contra NPCs, bosses e outros conteúdos do jogo.</p>
+<p style="line-height:1.55"><b>1.</b> Pesquise ou informe o nome do Pokémon. <b>2.</b> Escolha o nível e informe o IV Total (1 a 186). <b>3.</b> Preencha as observações com a build, estratégia ou objetivo da equipe. <b>4.</b> Clique em <b>Analisar para PvE</b> para receber uma orientação.</p>
+</div>
+</details>
+<div class="section-head">
+<div>
+<span class="eyebrow">PVE</span>
+<h2>Ficha Pokémon PvE</h2>
+</div>
+</div>
+<div class="form-card">
+<div class="two-col">
+<div class="poke-search-wrap">
+<label>Pokémon</label>
+<input autocomplete="off" id="pveName" placeholder="Ex: Charizard"/>
+<div class="poke-suggestions" id="pveSuggestions"></div>
+</div>
+<label>Nível
+              <input id="pveLevel" placeholder="100" type="number"/>
+</label>
+</div>
+<div class="poke-api-card" id="pveApiCard">
+<img alt="Sprite" id="pveSprite" src=""/>
+<div>
+<h3 id="pveApiTitle">Consultando...</h3>
+<div class="poke-types" id="pveApiTypes"></div>
+<div class="poke-base-stats" id="pveApiStats"></div>
+<div class="poke-moves" id="pveApiMoves"></div>
+</div>
+</div>
+<label>IV Total (1 a 186)
+            <input id="pveIV" max="186" min="1" placeholder="Ex: 186" type="number" value="186"/>
+</label>
+<label>Natureza
+            <select id="pveNature"><option value="hardy">Hardy</option><option value="lonely">Lonely</option><option value="adamant">Adamant</option><option value="naughty">Naughty</option><option value="brave">Brave</option><option value="bold">Bold</option><option value="docile">Docile</option><option value="impish">Impish</option><option value="lax">Lax</option><option value="relaxed">Relaxed</option><option value="modest">Modest</option><option value="mild">Mild</option><option value="bashful">Bashful</option><option value="rash">Rash</option><option value="quiet">Quiet</option><option value="calm">Calm</option><option value="gentle">Gentle</option><option value="careful">Careful</option><option value="quirky">Quirky</option><option value="sassy">Sassy</option><option value="timid">Timid</option><option value="hasty">Hasty</option><option value="jolly">Jolly</option><option value="naive">Naive</option><option value="serious">Serious</option></select>
+</label>
+<label>Observações
+            <textarea id="pveNotes" placeholder="Observações da build..." rows="3"></textarea>
+</label>
+<button class="btn primary full" id="pveAnalyze">Analisar para PvE</button>
+</div>
+<div class="hidden" id="pveResult"></div>
+</section>
+<section class="panel" id="raids">
+<div class="section-head">
+<div>
+<span class="eyebrow">IDLEDEX</span>
+<h2>Raid Bosses Disponíveis</h2>
+</div>
+</div>
+<div class="notice" style="padding:12px 15px; background:#cbd8b4; border:3px solid #83917b; box-shadow:3px 3px 0 #687b61; margin-bottom:16px;">
+<b>Dica de Treinador:</b> Clique em um dos Bosses abaixo para carregar automaticamente a ficha de análise dele na aba PvE e montar seu time de contra-ataque!
+        </div>
+<div class="raid-grid" id="raidGrid">
+<p style="grid-column:1/-1; color:#671324;">Carregando sprites dos bosses...</p>
+</div>
+<div class="form-card" style="margin-top:30px;">
+<h3 style="color:var(--deep); margin-top:0;">Analisar Pokémon contra Raid Bosses</h3>
+<p>Digite o nome de um Pokémon para ver quais TMs <b>do IdleDex</b> são 2x ou 4x efetivas contra os bosses.</p>
+<div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+<label style="flex:1; min-width:200px;">Pokémon
+              <input autocomplete="off" id="raidPokeInput" placeholder="Ex: Charizard"/>
+</label>
+<button class="btn primary" id="raidAnalyzeBtn">Analisar</button>
+</div>
+<div id="raidAnalysisResult" style="margin-top:20px; background:var(--screen2); padding:15px; border:3px solid var(--line);"></div>
+</div>
+</section>
+<section class="panel" id="tms">
+<div class="section-head">
+<div>
+<span class="eyebrow">IDLEDEX</span>
+<h2>Catálogo de TMs (304)</h2>
+</div>
+</div>
+<div class="tm-register-box">
+<h3 style="margin:0 0 10px; color:var(--deep); font-size:20px;"><i class="fas fa-list-check"></i> Minhas TMs Registradas</h3>
+<p style="margin:0 0 10px; font-size:16px;">Cole sua lista (uma TM por linha) para ocultar as que você já possui. O filtro também será aplicado no Calendário.</p>
+<textarea id="tmRegisterInput" placeholder="Exemplo:
+TM Iron Defense
+TM Protect
+TM Thunderbolt"></textarea>
+<div class="tm-register-actions">
+<button class="btn primary" id="btnApplyTmRegister" type="button"><i class="fas fa-check"></i> Aplicar Filtro</button>
+<button class="btn" id="btnSaveMissing" style="background:#ffd35a; color:#64101f; border-color:#64101f; box-shadow:3px 3px 0 #81152a;" title="Substitui o texto acima por todas as TMs que faltam" type="button"><i class="fas fa-list"></i> Salvar Faltantes</button>
+<button class="btn" id="btnClearTmRegister" style="background:#d3dfb9; color:#24392d; border-color:#394d3d; box-shadow:3px 3px 0 #83917b;" type="button"><i class="fas fa-trash"></i> Limpar</button>
+<span id="tmRegisterStatus">Nenhuma TM registrada.</span>
+</div>
+</div>
+<div class="tm-toolbar">
+<input id="tmSearch" placeholder="Pesquisar TM por nome..." type="text"/>
+<select id="tmTypeFilter">
+<option value="">Todos os tipos</option>
+</select>
+</div>
+<div class="tm-grid" id="tmGrid"></div>
+</section>
+<section class="panel" id="calendar">
+<div class="section-head">
+<div>
+<span class="eyebrow">IDLEDEX</span>
+<h2>Calendário de TMs (próximos 30 dias)</h2>
+</div>
+<div class="clock-container" id="liveClock">Carregando horário...</div>
+</div>
+<div class="notice" style="padding:12px 15px; background:#cbd8b4; border:3px solid #83917b; box-shadow:3px 3px 0 #687b61; margin-bottom:16px;">
+<b>Como funciona:</b> A vitrine muda todo dia à meia-noite de Brasília. Cada TM aparece exatamente uma vez a cada 20 dias, na ordem fixa do jogo. O calendário abaixo é calculado em tempo real com a data do seu dispositivo.
+        </div>
+<div class="tm-missing-bar" id="tmMissingBar"><strong>TMs que ainda faltam</strong><div class="tm-missing-list">Calculando as próximas vitrines...</div></div>
+<div class="cal-controls">
+<label>
+<input checked="" id="chkHideOwned" type="checkbox"/> Ocultar TMs que já tenho
+          </label>
+<button class="btn primary" id="btnPdfToday" type="button">Baixar PDF · TMs de hoje</button>
+<button class="btn" id="btnPdfMissing" style="background:#ffd35a;color:#64101f;border-color:#64101f;box-shadow:3px 3px 0 #81152a;" type="button">Baixar PDF · TMs faltantes</button>
+</div>
+<div id="calendarToday" style="margin-bottom:20px;"></div>
+<div id="calendarList"></div>
+</section>
+</main>
+</div>
+</div>
+<div class="modal hidden" id="loginModal">
+<div class="modal-card">
+<button class="close" id="closeLogin">×</button>
+<span class="eyebrow">ÁREA DO TREINADOR</span>
+<h2>Login</h2>
+<input id="loginNick" placeholder="Nickname"/>
+<input id="loginPass" placeholder="Senha" type="password"/>
+<button class="btn primary full" id="loginSubmit">Entrar</button>
+<div class="login-msg" id="loginMsg"></div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+const tabs=$$('.tab'), panels=$$('.panel');
+window.go = function(id){
+  tabs.forEach(t=>t.classList.toggle('active',t.dataset.tab===id));
+  panels.forEach(p=>p.classList.toggle('active',p.id===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+tabs.forEach(t=>t.onclick=()=>go(t.dataset.tab));
+
+function show(id,html){
+  const e=$('#'+id);
+  e.classList.remove('hidden');
+  e.className=e.className.replace('hidden','');
+  e.innerHTML=html;
+}
+
+// ==== DADOS: CATÁLOGO DE TMs DO IDLEDEX ====
+const TM_CATALOG = [
+  {name:"Waterfall",type:"water",cat:"Físico",power:"80",acc:"100%",species:146,next:"fora da vitrine",prefix:"HM"},
+  {name:"Acid Spray",type:"poison",cat:"Especial",power:"40",acc:"100%",species:71,next:"em 10 dias"},
+  {name:"Acrobatics",type:"flying",cat:"Físico",power:"110",acc:"100%",species:181,next:"em 15 dias"},
+  {name:"Aerial Ace",type:"flying",cat:"Físico",power:"60",acc:"nunca erra",species:336,next:"em 5 dias"},
+  {name:"Agility",type:"psychic",cat:"Status",power:"—",acc:"nunca erra",species:258,next:"em 1 dia"},
+  {name:"Air Cutter",type:"flying",cat:"Especial",power:"60",acc:"95%",species:77,next:"hoje"},
+  {name:"Air Slash",type:"flying",cat:"Especial",power:"75",acc:"95%",species:129,next:"em 6 dias"},
+  {name:"Alluring Voice",type:"fairy",cat:"Especial",power:"80",acc:"100%",species:60,next:"em 4 dias"},
+  {name:"Amnesia",type:"psychic",cat:"Status",power:"—",acc:"nunca erra",species:136,next:"em 9 dias"},
+  {name:"Assurance",type:"dark",cat:"Físico",power:"60",acc:"100%",species:145,next:"em 1 dia"},
+  {name:"Aura Sphere",type:"fighting",cat:"Especial",power:"80",acc:"nunca erra",species:45,next:"em 3 dias"},
+  {name:"Aurora Veil",type:"ice",cat:"Status",power:"—",acc:"nunca erra",species:9,next:"em 1 dia"},
+  {name:"Avalanche",type:"ice",cat:"Físico",power:"60",acc:"100%",species:95,next:"em 4 dias"},
+  {name:"Bite",type:"dark",cat:"Físico",power:"60",acc:"100%",species:69,next:"em 15 dias"},
+  {name:"Blast Burn",type:"fire",cat:"Especial",power:"150",acc:"90%",species:10,next:"em 12 dias"},
+  {name:"Blaze Kick",type:"fire",cat:"Físico",power:"85",acc:"90%",species:16,next:"em 2 dias"},
+  {name:"Blizzard",type:"ice",cat:"Especial",power:"110",acc:"70%",species:254,next:"em 17 dias"},
+  {name:"Body Press",type:"fighting",cat:"Físico",power:"80",acc:"100%",species:154,next:"em 17 dias"},
+  {name:"Body Slam",type:"normal",cat:"Físico",power:"85",acc:"100%",species:551,next:"em 7 dias"},
+  {name:"Bounce",type:"flying",cat:"Físico",power:"85",acc:"85%",species:87,next:"em 13 dias"},
+  {name:"Brave Bird",type:"flying",cat:"Físico",power:"120",acc:"100%",species:59,next:"em 4 dias"},
+  {name:"Breaking Swipe",type:"dragon",cat:"Físico",power:"60",acc:"100%",species:77,next:"em 18 dias"},
+  {name:"Brick Break",type:"fighting",cat:"Físico",power:"75",acc:"100%",species:331,next:"em 18 dias"},
+  {name:"Brine",type:"water",cat:"Especial",power:"65",acc:"100%",species:99,next:"em 14 dias"},
+  {name:"Brutal Swing",type:"dark",cat:"Físico",power:"60",acc:"100%",species:132,next:"em 14 dias"},
+  {name:"Bubble Beam",type:"water",cat:"Especial",power:"65",acc:"100%",species:57,next:"em 12 dias"},
+  {name:"Bug Bite",type:"bug",cat:"Físico",power:"60",acc:"100%",species:56,next:"em 3 dias"},
+  {name:"Bug Buzz",type:"bug",cat:"Especial",power:"90",acc:"100%",species:71,next:"em 2 dias"},
+  {name:"Bulk Up",type:"fighting",cat:"Status",power:"—",acc:"nunca erra",species:127,next:"em 15 dias"},
+  {name:"Bulldoze",type:"ground",cat:"Físico",power:"60",acc:"100%",species:344,next:"em 7 dias"},
+  {name:"Bullet Seed",type:"grass",cat:"Físico",power:"25",acc:"100%",species:133,next:"em 4 dias"},
+  {name:"Burning Jealousy",type:"fire",cat:"Especial",power:"70",acc:"100%",species:46,next:"em 4 dias"},
+  {name:"Calm Mind",type:"psychic",cat:"Status",power:"—",acc:"nunca erra",species:226,next:"em 2 dias"},
+  {name:"Captivate",type:"normal",cat:"Status",power:"—",acc:"100%",species:425,next:"em 11 dias"},
+  {name:"Charge",type:"electric",cat:"Status",power:"—",acc:"nunca erra",species:58,next:"em 19 dias"},
+  {name:"Charge Beam",type:"electric",cat:"Especial",power:"50",acc:"90%",species:186,next:"em 11 dias"},
+  {name:"Charm",type:"fairy",cat:"Status",power:"—",acc:"100%",species:215,next:"em 13 dias"},
+  {name:"Chilling Water",type:"water",cat:"Especial",power:"50",acc:"100%",species:194,next:"em 14 dias"},
+  {name:"Close Combat",type:"fighting",cat:"Físico",power:"120",acc:"100%",species:123,next:"em 2 dias"},
+  {name:"Coaching",type:"fighting",cat:"Status",power:"—",acc:"nunca erra",species:49,next:"em 10 dias"},
+  {name:"Confide",type:"normal",cat:"Status",power:"—",acc:"nunca erra",species:783,next:"em 12 dias"},
+  {name:"Confuse Ray",type:"ghost",cat:"Status",power:"—",acc:"100%",species:133,next:"em 17 dias"},
+  {name:"Cosmic Power",type:"psychic",cat:"Status",power:"—",acc:"nunca erra",species:26,next:"em 9 dias"},
+  {name:"Counter",type:"fighting",cat:"Físico",power:"—",acc:"100%",species:46,next:"em 7 dias"},
+  {name:"Cross Poison",type:"poison",cat:"Físico",power:"70",acc:"100%",species:26,next:"em 1 dia"},
+  {name:"Crunch",type:"dark",cat:"Físico",power:"80",acc:"100%",species:214,next:"em 19 dias"},
+  {name:"Curse",type:"ghost",cat:"Status",power:"—",acc:"nunca erra",species:397,next:"em 7 dias"},
+  {name:"Cut",type:"normal",cat:"Físico",power:"50",acc:"95%",species:258,next:"em 15 dias"},
+  {name:"Dark Pulse",type:"dark",cat:"Especial",power:"80",acc:"100%",species:176,next:"em 1 dia"},
+  {name:"Darkest Lariat",type:"dark",cat:"Físico",power:"85",acc:"100%",species:20,next:"em 14 dias"},
+  {name:"Dazzling Gleam",type:"fairy",cat:"Especial",power:"80",acc:"100%",species:160,next:"em 9 dias"},
+  {name:"Defense Curl",type:"normal",cat:"Status",power:"—",acc:"nunca erra",species:87,next:"em 5 dias"},
+  {name:"Defog",type:"flying",cat:"Status",power:"—",acc:"nunca erra",species:69,next:"em 4 dias"},
+  {name:"Detect",type:"fighting",cat:"Status",power:"—",acc:"nunca erra",species:104,next:"em 16 dias"},
+  {name:"Dig",type:"ground",cat:"Físico",power:"80",acc:"100%",species:388,next:"em 6 dias"},
+  {name:"Disarming Voice",type:"fairy",cat:"Especial",power:"40",acc:"nunca erra",species:72,next:"em 5 dias"},
+  {name:"Dive",type:"water",cat:"Físico",power:"80",acc:"100%",species:137,next:"em 11 dias"},
+  {name:"Double Edge",type:"normal",cat:"Físico",power:"120",acc:"100%",species:459,next:"em 19 dias"},
+  {name:"Draco Meteor",type:"dragon",cat:"Especial",power:"130",acc:"90%",species:61,next:"em 19 dias"},
+  {name:"Dragon Breath",type:"dragon",cat:"Especial",power:"60",acc:"100%",species:19,next:"em 8 dias"},
+  {name:"Dragon Claw",type:"dragon",cat:"Físico",power:"80",acc:"100%",species:81,next:"em 6 dias"},
+  {name:"Dragon Dance",type:"dragon",cat:"Status",power:"—",acc:"nunca erra",species:68,next:"em 14 dias"},
+  {name:"Dragon Pulse",type:"dragon",cat:"Especial",power:"85",acc:"100%",species:123,next:"em 2 dias"},
+  {name:"Dragon Rage",type:"dragon",cat:"Especial",power:"—",acc:"100%",species:12,next:"em 18 dias"},
+  {name:"Dragon Tail",type:"dragon",cat:"Físico",power:"60",acc:"90%",species:105,next:"em 16 dias"},
+  {name:"Drain Punch",type:"fighting",cat:"Físico",power:"75",acc:"100%",species:137,next:"hoje"},
+  {name:"Draining Kiss",type:"fairy",cat:"Especial",power:"50",acc:"100%",species:87,next:"em 2 dias"},
+  {name:"Dream Eater",type:"psychic",cat:"Especial",power:"100",acc:"100%",species:178,next:"em 17 dias"},
+  {name:"Drill Run",type:"ground",cat:"Físico",power:"80",acc:"95%",species:45,next:"hoje"},
+  {name:"Dual Wingbeat",type:"flying",cat:"Físico",power:"40",acc:"90%",species:77,next:"em 15 dias"},
+  {name:"Dynamic Punch",type:"fighting",cat:"Físico",power:"100",acc:"50%",species:81,next:"em 4 dias"},
+  {name:"Earth Power",type:"ground",cat:"Especial",power:"90",acc:"100%",species:196,next:"em 18 dias"},
+  {name:"Earthquake",type:"ground",cat:"Físico",power:"100",acc:"100%",species:292,next:"em 16 dias"},
+  {name:"Echoed Voice",type:"normal",cat:"Especial",power:"40",acc:"100%",species:212,next:"em 4 dias"},
+  {name:"Eerie Impulse",type:"electric",cat:"Status",power:"—",acc:"100%",species:64,next:"em 7 dias"},
+  {name:"Egg Bomb",type:"normal",cat:"Físico",power:"100",acc:"75%",species:4,next:"em 13 dias"},
+  {name:"Electric Terrain",type:"electric",cat:"Status",power:"—",acc:"nunca erra",species:75,next:"em 5 dias"},
+  {name:"Electro Ball",type:"electric",cat:"Especial",power:"75",acc:"100%",species:76,next:"em 3 dias"},
+  {name:"Electroweb",type:"electric",cat:"Especial",power:"55",acc:"95%",species:75,next:"em 10 dias"},
+  {name:"Encore",type:"normal",cat:"Status",power:"—",acc:"100%",species:184,next:"em 5 dias"},
+  {name:"Endeavor",type:"normal",cat:"Físico",power:"—",acc:"100%",species:235,next:"hoje"},
+  {name:"Endure",type:"normal",cat:"Status",power:"—",acc:"nunca erra",species:990,next:"em 15 dias"},
+  {name:"Energy Ball",type:"grass",cat:"Especial",power:"90",acc:"100%",species:244,next:"hoje"},
+  {name:"Expanding Force",type:"psychic",cat:"Especial",power:"80",acc:"100%",species:61,next:"em 1 dia"},
+  {name:"Explosion",type:"normal",cat:"Físico",power:"250",acc:"100%",species:83,next:"em 6 dias"},
+  {name:"Facade",type:"normal",cat:"Físico",power:"70",acc:"100%",species:987,next:"em 17 dias"},
+  {name:"Fake Tears",type:"dark",cat:"Status",power:"—",acc:"100%",species:128,next:"em 13 dias"},
+  {name:"False Swipe",type:"normal",cat:"Físico",power:"40",acc:"100%",species:126,next:"em 7 dias"},
+  {name:"Feather Dance",type:"flying",cat:"Status",power:"—",acc:"100%",species:50,next:"em 16 dias"},
+  {name:"Fire Blast",type:"fire",cat:"Especial",power:"110",acc:"85%",species:183,next:"em 19 dias"},
+  {name:"Fire Fang",type:"fire",cat:"Físico",power:"65",acc:"95%",species:109,next:"em 10 dias"},
+  {name:"Fire Pledge",type:"fire",cat:"Especial",power:"80",acc:"100%",species:28,next:"em 10 dias"},
+  {name:"Fire Punch",type:"fire",cat:"Físico",power:"75",acc:"100%",species:161,next:"hoje"},
+  {name:"Fire Spin",type:"fire",cat:"Especial",power:"35",acc:"85%",species:92,next:"em 19 dias"},
+  {name:"Fissure",type:"ground",cat:"Físico",power:"—",acc:"30%",species:30,next:"em 17 dias"},
+  {name:"Flame Charge",type:"fire",cat:"Físico",power:"50",acc:"100%",species:92,next:"em 5 dias"},
+  {name:"Flamethrower",type:"fire",cat:"Especial",power:"90",acc:"100%",species:203,next:"em 5 dias"},
+  {name:"Flare Blitz",type:"fire",cat:"Físico",power:"120",acc:"100%",species:81,next:"em 14 dias"},
+  {name:"Flash Cannon",type:"steel",cat:"Especial",power:"80",acc:"100%",species:135,next:"em 12 dias"},
+  {name:"Flip Turn",type:"water",cat:"Físico",power:"60",acc:"100%",species:59,next:"em 16 dias"},
+  {name:"Fly",type:"flying",cat:"Físico",power:"90",acc:"95%",species:106,next:"em 7 dias"},
+  {name:"Focus Blast",type:"fighting",cat:"Especial",power:"120",acc:"70%",species:223,next:"em 9 dias"},
+  {name:"Focus Punch",type:"fighting",cat:"Físico",power:"100",acc:"100%",species:198,next:"em 15 dias"},
+  {name:"Foul Play",type:"dark",cat:"Físico",power:"95",acc:"100%",species:145,next:"em 1 dia"},
+  {name:"Frenzy Plant",type:"grass",cat:"Especial",power:"150",acc:"90%",species:10,next:"em 1 dia"},
+  {name:"Frost Breath",type:"ice",cat:"Especial",power:"60",acc:"90%",species:36,next:"em 4 dias"},
+  {name:"Fury Cutter",type:"bug",cat:"Físico",power:"40",acc:"95%",species:42,next:"em 11 dias"},
+  {name:"Future Sight",type:"psychic",cat:"Especial",power:"120",acc:"100%",species:100,next:"hoje"},
+  {name:"Giga Drain",type:"grass",cat:"Especial",power:"75",acc:"100%",species:217,next:"em 15 dias"},
+  {name:"Giga Impact",type:"normal",cat:"Físico",power:"150",acc:"90%",species:577,next:"em 13 dias"},
+  {name:"Grass Knot",type:"grass",cat:"Especial",power:"60",acc:"100%",species:325,next:"em 17 dias"},
+  {name:"Grass Pledge",type:"grass",cat:"Especial",power:"80",acc:"100%",species:28,next:"em 18 dias"},
+  {name:"Grassy Glide",type:"grass",cat:"Físico",power:"55",acc:"100%",species:82,next:"em 5 dias"},
+  {name:"Grassy Terrain",type:"grass",cat:"Status",power:"—",acc:"nunca erra",species:111,next:"em 9 dias"},
+  {name:"Gunk Shot",type:"poison",cat:"Físico",power:"120",acc:"80%",species:110,next:"em 19 dias"},
+  {name:"Gyro Ball",type:"steel",cat:"Físico",power:"25",acc:"100%",species:114,next:"hoje"},
+  {name:"Hard Press",type:"steel",cat:"Físico",power:"70",acc:"100%",species:43,next:"em 2 dias"},
+  {name:"Haze",type:"ice",cat:"Status",power:"—",acc:"nunca erra",species:91,next:"em 14 dias"},
+  {name:"Headbutt",type:"normal",cat:"Físico",power:"70",acc:"100%",species:222,next:"hoje"},
+  {name:"Heat Crash",type:"fire",cat:"Físico",power:"80",acc:"100%",species:40,next:"em 19 dias"},
+  {name:"Heat Wave",type:"fire",cat:"Especial",power:"95",acc:"90%",species:141,next:"em 18 dias"},
+  {name:"Heavy Slam",type:"steel",cat:"Físico",power:"80",acc:"100%",species:122,next:"em 19 dias"},
+  {name:"Hex",type:"ghost",cat:"Especial",power:"65",acc:"100%",species:116,next:"em 11 dias"},
+  {name:"High Horsepower",type:"ground",cat:"Físico",power:"95",acc:"95%",species:108,next:"em 13 dias"},
+  {name:"Horn Drill",type:"normal",cat:"Físico",power:"—",acc:"30%",species:19,next:"em 11 dias"},
+  {name:"Hurricane",type:"flying",cat:"Especial",power:"110",acc:"70%",species:72,next:"em 6 dias"},
+  {name:"Hydro Cannon",type:"water",cat:"Especial",power:"150",acc:"90%",species:10,next:"em 7 dias"},
+  {name:"Hydro Pump",type:"water",cat:"Especial",power:"110",acc:"80%",species:176,next:"em 19 dias"},
+  {name:"Hyper Beam",type:"normal",cat:"Especial",power:"150",acc:"90%",species:563,next:"em 3 dias"},
+  {name:"Hyper Voice",type:"normal",cat:"Especial",power:"90",acc:"100%",species:186,next:"em 10 dias"},
+  {name:"Ice Beam",type:"ice",cat:"Especial",power:"90",acc:"100%",species:275,next:"em 3 dias"},
+  {name:"Ice Fang",type:"ice",cat:"Físico",power:"65",acc:"95%",species:95,next:"em 14 dias"},
+  {name:"Ice Punch",type:"ice",cat:"Físico",power:"75",acc:"100%",species:179,next:"em 8 dias"},
+  {name:"Ice Spinner",type:"ice",cat:"Físico",power:"80",acc:"100%",species:62,next:"em 5 dias"},
+  {name:"Icicle Spear",type:"ice",cat:"Físico",power:"25",acc:"100%",species:48,next:"em 14 dias"},
+  {name:"Icy Wind",type:"ice",cat:"Especial",power:"55",acc:"95%",species:283,next:"em 17 dias"},
+  {name:"Incinerate",type:"fire",cat:"Especial",power:"60",acc:"100%",species:167,next:"em 3 dias"},
+  {name:"Infestation",type:"bug",cat:"Especial",power:"20",acc:"100%",species:106,next:"em 5 dias"},
+  {name:"Iron Defense",type:"steel",cat:"Status",power:"—",acc:"nunca erra",species:228,next:"hoje"},
+  {name:"Iron Head",type:"steel",cat:"Físico",power:"80",acc:"100%",species:210,next:"em 2 dias"},
+  {name:"Iron Tail",type:"steel",cat:"Físico",power:"100",acc:"75%",species:277,next:"em 6 dias"},
+  {name:"Knock Off",type:"dark",cat:"Físico",power:"65",acc:"100%",species:203,next:"em 12 dias"},
+  {name:"Lash Out",type:"dark",cat:"Físico",power:"75",acc:"100%",species:106,next:"em 16 dias"},
+  {name:"Leaf Blade",type:"grass",cat:"Físico",power:"90",acc:"100%",species:19,next:"em 11 dias"},
+  {name:"Leaf Storm",type:"grass",cat:"Especial",power:"130",acc:"90%",species:100,next:"em 15 dias"},
+  {name:"Leech Life",type:"bug",cat:"Físico",power:"80",acc:"100%",species:73,next:"em 12 dias"},
+  {name:"Light Screen",type:"psychic",cat:"Status",power:"—",acc:"nunca erra",species:312,next:"em 11 dias"},
+  {name:"Liquidation",type:"water",cat:"Físico",power:"85",acc:"100%",species:145,next:"hoje"},
+  {name:"Low Kick",type:"fighting",cat:"Físico",power:"60",acc:"100%",species:201,next:"em 6 dias"},
+  {name:"Low Sweep",type:"fighting",cat:"Físico",power:"65",acc:"100%",species:138,next:"em 6 dias"},
+  {name:"Lunge",type:"bug",cat:"Físico",power:"80",acc:"100%",species:74,next:"em 16 dias"},
+  {name:"Magical Leaf",type:"grass",cat:"Especial",power:"60",acc:"nunca erra",species:132,next:"em 16 dias"},
+  {name:"Mega Drain",type:"grass",cat:"Especial",power:"40",acc:"100%",species:32,next:"em 13 dias"},
+  {name:"Mega Kick",type:"normal",cat:"Físico",power:"120",acc:"75%",species:180,next:"hoje"},
+  {name:"Mega Punch",type:"normal",cat:"Físico",power:"80",acc:"85%",species:174,next:"em 15 dias"},
+  {name:"Megahorn",type:"bug",cat:"Físico",power:"120",acc:"85%",species:28,next:"em 3 dias"},
+  {name:"Metal Claw",type:"steel",cat:"Físico",power:"50",acc:"95%",species:76,next:"em 4 dias"},
+  {name:"Metal Sound",type:"steel",cat:"Status",power:"—",acc:"85%",species:54,next:"em 18 dias"},
+  {name:"Meteor Beam",type:"rock",cat:"Especial",power:"120",acc:"90%",species:45,next:"em 19 dias"},
+  {name:"Misty Explosion",type:"fairy",cat:"Especial",power:"100",acc:"100%",species:18,next:"em 16 dias"},
+  {name:"Misty Terrain",type:"fairy",cat:"Status",power:"—",acc:"nunca erra",species:58,next:"em 17 dias"},
+  {name:"Mud Shot",type:"ground",cat:"Especial",power:"55",acc:"95%",species:239,next:"em 12 dias"},
+  {name:"Mud Slap",type:"ground",cat:"Especial",power:"20",acc:"100%",species:313,next:"em 13 dias"},
+  {name:"Muddy Water",type:"water",cat:"Especial",power:"90",acc:"85%",species:99,next:"em 13 dias"},
+  {name:"Mystical Fire",type:"fire",cat:"Especial",power:"75",acc:"100%",species:39,next:"em 9 dias"},
+  {name:"Nasty Plot",type:"dark",cat:"Status",power:"—",acc:"nunca erra",species:157,next:"em 10 dias"},
+  {name:"Night Shade",type:"ghost",cat:"Especial",power:"—",acc:"100%",species:85,next:"em 14 dias"},
+  {name:"Outrage",type:"dragon",cat:"Físico",power:"120",acc:"100%",species:157,next:"em 18 dias"},
+  {name:"Overheat",type:"fire",cat:"Especial",power:"130",acc:"90%",species:100,next:"em 18 dias"},
+  {name:"Pain Split",type:"normal",cat:"Status",power:"—",acc:"nunca erra",species:99,next:"em 10 dias"},
+  {name:"Pay Day",type:"normal",cat:"Físico",power:"40",acc:"100%",species:42,next:"em 19 dias"},
+  {name:"Payback",type:"dark",cat:"Físico",power:"50",acc:"100%",species:278,next:"em 12 dias"},
+  {name:"Petal Blizzard",type:"grass",cat:"Físico",power:"90",acc:"100%",species:28,next:"em 1 dia"},
+  {name:"Phantom Force",type:"ghost",cat:"Físico",power:"90",acc:"100%",species:47,next:"em 4 dias"},
+  {name:"Pin Missile",type:"bug",cat:"Físico",power:"25",acc:"95%",species:32,next:"em 6 dias"},
+  {name:"Play Rough",type:"fairy",cat:"Físico",power:"90",acc:"90%",species:157,next:"em 5 dias"},
+  {name:"Pluck",type:"flying",cat:"Físico",power:"60",acc:"100%",species:56,next:"em 14 dias"},
+  {name:"Poison Jab",type:"poison",cat:"Físico",power:"80",acc:"100%",species:189,next:"em 10 dias"},
+  {name:"Poison Tail",type:"poison",cat:"Físico",power:"50",acc:"100%",species:26,next:"em 16 dias"},
+  {name:"Pollen Puff",type:"bug",cat:"Especial",power:"90",acc:"100%",species:36,next:"em 17 dias"},
+  {name:"Poltergeist",type:"ghost",cat:"Físico",power:"110",acc:"90%",species:44,next:"em 13 dias"},
+  {name:"Pounce",type:"bug",cat:"Físico",power:"50",acc:"100%",species:84,next:"em 13 dias"},
+  {name:"Power Gem",type:"rock",cat:"Especial",power:"80",acc:"100%",species:70,next:"em 8 dias"},
+  {name:"Power Up Punch",type:"fighting",cat:"Físico",power:"40",acc:"100%",species:200,next:"em 3 dias"},
+  {name:"Power Whip",type:"grass",cat:"Físico",power:"120",acc:"85%",species:27,next:"em 5 dias"},
+  {name:"Protect",type:"normal",cat:"Status",power:"—",acc:"nunca erra",species:1003,next:"em 2 dias"},
+  {name:"Psybeam",type:"psychic",cat:"Especial",power:"65",acc:"100%",species:92,next:"em 3 dias"},
+  {name:"Psychic",type:"psychic",cat:"Especial",power:"90",acc:"100%",species:239,next:"em 10 dias"},
+  {name:"Psychic Fangs",type:"psychic",cat:"Físico",power:"85",acc:"100%",species:71,next:"em 1 dia"},
+  {name:"Psychic Noise",type:"psychic",cat:"Especial",power:"75",acc:"100%",species:65,next:"em 11 dias"},
+  {name:"Psychic Terrain",type:"psychic",cat:"Status",power:"—",acc:"nunca erra",species:68,next:"em 12 dias"},
+  {name:"Psycho Cut",type:"psychic",cat:"Físico",power:"70",acc:"100%",species:45,next:"em 1 dia"},
+  {name:"Psyshock",type:"psychic",cat:"Especial",power:"80",acc:"100%",species:131,next:"em 5 dias"},
+  {name:"Rage",type:"normal",cat:"Físico",power:"20",acc:"100%",species:145,next:"em 4 dias"},
+  {name:"Rain Dance",type:"water",cat:"Status",power:"—",acc:"nunca erra",species:689,next:"em 14 dias"},
+  {name:"Razor Shell",type:"water",cat:"Físico",power:"75",acc:"95%",species:16,next:"hoje"},
+  {name:"Razor Wind",type:"normal",cat:"Especial",power:"80",acc:"100%",species:17,next:"em 9 dias"},
+  {name:"Reflect",type:"psychic",cat:"Status",power:"—",acc:"nunca erra",species:311,next:"em 12 dias"},
+  {name:"Rest",type:"psychic",cat:"Status",power:"—",acc:"nunca erra",species:997,next:"em 3 dias"},
+  {name:"Retaliate",type:"normal",cat:"Físico",power:"70",acc:"100%",species:195,next:"em 18 dias"},
+  {name:"Revenge",type:"fighting",cat:"Físico",power:"60",acc:"100%",species:96,next:"em 7 dias"},
+  {name:"Reversal",type:"fighting",cat:"Físico",power:"30",acc:"100%",species:177,next:"em 1 dia"},
+  {name:"Roar",type:"normal",cat:"Status",power:"—",acc:"nunca erra",species:232,next:"em 15 dias"},
+  {name:"Rock Blast",type:"rock",cat:"Físico",power:"25",acc:"90%",species:112,next:"em 14 dias"},
+  {name:"Rock Climb",type:"normal",cat:"Físico",power:"90",acc:"85%",species:92,next:"em 6 dias"},
+  {name:"Rock Polish",type:"rock",cat:"Status",power:"—",acc:"nunca erra",species:97,next:"em 17 dias"},
+  {name:"Rock Slide",type:"rock",cat:"Físico",power:"75",acc:"90%",species:370,next:"em 5 dias"},
+  {name:"Rock Smash",type:"fighting",cat:"Físico",power:"40",acc:"100%",species:397,next:"em 8 dias"},
+  {name:"Rock Throw",type:"rock",cat:"Físico",power:"50",acc:"90%",species:74,next:"em 19 dias"},
+  {name:"Rock Tomb",type:"rock",cat:"Físico",power:"60",acc:"95%",species:377,next:"em 15 dias"},
+  {name:"Rollout",type:"rock",cat:"Físico",power:"30",acc:"90%",species:64,next:"em 3 dias"},
+  {name:"Roost",type:"flying",cat:"Status",power:"—",acc:"nunca erra",species:109,next:"em 19 dias"},
+  {name:"Round",type:"normal",cat:"Especial",power:"60",acc:"100%",species:873,next:"em 6 dias"},
+  {name:"Safeguard",type:"normal",cat:"Status",power:"—",acc:"nunca erra",species:259,next:"em 16 dias"},
+  {name:"Sand Tomb",type:"ground",cat:"Físico",power:"35",acc:"85%",species:88,next:"em 10 dias"},
+  {name:"Sandstorm",type:"rock",cat:"Status",power:"—",acc:"nunca erra",species:244,next:"em 1 dia"},
+  {name:"Scald",type:"water",cat:"Especial",power:"80",acc:"100%",species:148,next:"em 16 dias"},
+  {name:"Scale Shot",type:"dragon",cat:"Físico",power:"25",acc:"90%",species:62,next:"em 9 dias"},
+  {name:"Scary Face",type:"normal",cat:"Status",power:"—",acc:"100%",species:332,next:"em 11 dias"},
+  {name:"Scorching Sands",type:"ground",cat:"Especial",power:"70",acc:"100%",species:64,next:"em 19 dias"},
+  {name:"Screech",type:"normal",cat:"Status",power:"—",acc:"85%",species:147,next:"em 4 dias"},
+  {name:"Secret Power",type:"normal",cat:"Físico",power:"70",acc:"100%",species:701,next:"em 9 dias"},
+  {name:"Seed Bomb",type:"grass",cat:"Físico",power:"80",acc:"100%",species:183,next:"em 17 dias"},
+  {name:"Seismic Toss",type:"fighting",cat:"Físico",power:"—",acc:"100%",species:53,next:"em 2 dias"},
+  {name:"Selfdestruction",type:"normal",cat:"Físico",power:"200",acc:"100%",species:78,next:"em 12 dias"},
+  {name:"Shadow Ball",type:"ghost",cat:"Especial",power:"80",acc:"100%",species:310,next:"em 10 dias"},
+  {name:"Shadow Claw",type:"ghost",cat:"Físico",power:"70",acc:"100%",species:194,next:"em 11 dias"},
+  {name:"Shock Wave",type:"electric",cat:"Especial",power:"60",acc:"nunca erra",species:166,next:"em 17 dias"},
+  {name:"Silver Wind",type:"bug",cat:"Especial",power:"60",acc:"100%",species:40,next:"em 3 dias"},
+  {name:"Skitter Smack",type:"bug",cat:"Físico",power:"70",acc:"90%",species:100,next:"em 7 dias"},
+  {name:"Skull Bash",type:"normal",cat:"Físico",power:"130",acc:"100%",species:99,next:"em 8 dias"},
+  {name:"Sky Attack",type:"flying",cat:"Físico",power:"100",acc:"90%",species:12,next:"em 19 dias"},
+  {name:"Sky Drop",type:"flying",cat:"Físico",power:"60",acc:"100%",species:22,next:"em 16 dias"},
+  {name:"Sleep Talk",type:"normal",cat:"Status",power:"—",acc:"nunca erra",species:998,next:"em 8 dias"},
+  {name:"Sludge Bomb",type:"poison",cat:"Especial",power:"90",acc:"100%",species:167,next:"em 12 dias"},
+  {name:"Sludge Wave",type:"poison",cat:"Especial",power:"95",acc:"100%",species:88,next:"em 4 dias"},
+  {name:"Smack Down",type:"rock",cat:"Físico",power:"50",acc:"100%",species:158,next:"em 10 dias"},
+  {name:"Smart Strike",type:"steel",cat:"Físico",power:"70",acc:"nunca erra",species:53,next:"em 13 dias"},
+  {name:"Snarl",type:"dark",cat:"Especial",power:"55",acc:"95%",species:136,next:"em 8 dias"},
+  {name:"Snore",type:"normal",cat:"Especial",power:"50",acc:"100%",species:726,next:"em 2 dias"},
+  {name:"Snowscape",type:"ice",cat:"Status",power:"—",acc:"nunca erra",species:83,next:"em 13 dias"},
+  {name:"Soft Boiled",type:"normal",cat:"Status",power:"—",acc:"nunca erra",species:2,next:"em 18 dias"},
+  {name:"Solar Beam",type:"grass",cat:"Especial",power:"120",acc:"100%",species:314,next:"em 8 dias"},
+  {name:"Solar Blade",type:"grass",cat:"Físico",power:"125",acc:"100%",species:46,next:"em 9 dias"},
+  {name:"Spikes",type:"ground",cat:"Status",power:"—",acc:"nunca erra",species:79,next:"em 10 dias"},
+  {name:"Stealth Rock",type:"rock",cat:"Status",power:"—",acc:"nunca erra",species:203,next:"em 6 dias"},
+  {name:"Steel Beam",type:"steel",cat:"Especial",power:"100",acc:"95%",species:48,next:"em 2 dias"},
+  {name:"Steel Wing",type:"steel",cat:"Físico",power:"70",acc:"90%",species:97,next:"em 8 dias"},
+  {name:"Stomping Tantrum",type:"ground",cat:"Físico",power:"75",acc:"100%",species:246,next:"em 12 dias"},
+  {name:"Stone Edge",type:"rock",cat:"Físico",power:"100",acc:"80%",species:229,next:"em 7 dias"},
+  {name:"Stored Power",type:"psychic",cat:"Especial",power:"20",acc:"100%",species:137,next:"em 7 dias"},
+  {name:"Strength",type:"normal",cat:"Físico",power:"80",acc:"100%",species:341,next:"em 14 dias"},
+  {name:"Struggle Bug",type:"bug",cat:"Especial",power:"50",acc:"100%",species:81,next:"em 9 dias"},
+  {name:"Submission",type:"fighting",cat:"Físico",power:"80",acc:"80%",species:53,next:"em 6 dias"},
+  {name:"Substitute",type:"normal",cat:"Status",power:"—",acc:"nunca erra",species:999,next:"hoje"},
+  {name:"Sunny Day",type:"fire",cat:"Status",power:"—",acc:"nunca erra",species:677,next:"em 18 dias"},
+  {name:"Super Fang",type:"normal",cat:"Físico",power:"—",acc:"90%",species:51,next:"em 3 dias"},
+  {name:"Supercell Slam",type:"electric",cat:"Físico",power:"100",acc:"95%",species:40,next:"em 11 dias"},
+  {name:"Superpower",type:"fighting",cat:"Físico",power:"120",acc:"100%",species:138,next:"hoje"},
+  {name:"Surf",type:"water",cat:"Especial",power:"90",acc:"100%",species:230,next:"em 1 dia"},
+  {name:"Swagger",type:"normal",cat:"Status",power:"—",acc:"85%",species:779,next:"em 8 dias"},
+  {name:"Swift",type:"normal",cat:"Especial",power:"60",acc:"nunca erra",species:474,next:"em 18 dias"},
+  {name:"Swords Dance",type:"normal",cat:"Status",power:"—",acc:"nunca erra",species:278,next:"em 12 dias"},
+  {name:"Tail Slap",type:"normal",cat:"Físico",power:"25",acc:"85%",species:17,next:"em 16 dias"},
+  {name:"Take Down",type:"normal",cat:"Físico",power:"90",acc:"85%",species:661,next:"em 11 dias"},
+  {name:"Taunt",type:"dark",cat:"Status",power:"—",acc:"100%",species:354,next:"em 4 dias"},
+  {name:"Teleport",type:"psychic",cat:"Status",power:"—",acc:"nunca erra",species:32,next:"em 13 dias"},
+  {name:"Temper Flare",type:"fire",cat:"Físico",power:"75",acc:"100%",species:70,next:"em 9 dias"},
+  {name:"Tera Blast",type:"normal",cat:"Especial",power:"80",acc:"100%",species:726,next:"em 8 dias"},
+  {name:"Thief",type:"dark",cat:"Físico",power:"60",acc:"100%",species:455,next:"em 7 dias"},
+  {name:"Throat Chop",type:"dark",cat:"Físico",power:"80",acc:"100%",species:159,next:"hoje"},
+  {name:"Thunder",type:"electric",cat:"Especial",power:"110",acc:"70%",species:223,next:"em 11 dias"},
+  {name:"Thunder Fang",type:"electric",cat:"Físico",power:"65",acc:"95%",species:99,next:"em 15 dias"},
+  {name:"Thunder Punch",type:"electric",cat:"Físico",power:"75",acc:"100%",species:200,next:"em 3 dias"},
+  {name:"Thunder Wave",type:"electric",cat:"Status",power:"—",acc:"90%",species:274,next:"em 14 dias"},
+  {name:"Thunderbolt",type:"electric",cat:"Especial",power:"90",acc:"100%",species:256,next:"em 13 dias"},
+  {name:"Toxic",type:"poison",cat:"Status",power:"—",acc:"90%",species:807,next:"em 16 dias"},
+  {name:"Toxic Spikes",type:"poison",cat:"Status",power:"—",acc:"nunca erra",species:80,next:"em 9 dias"},
+  {name:"Trailblaze",type:"grass",cat:"Físico",power:"50",acc:"100%",species:284,next:"em 8 dias"},
+  {name:"Tri Attack",type:"normal",cat:"Especial",power:"80",acc:"100%",species:48,next:"em 12 dias"},
+  {name:"Trick",type:"psychic",cat:"Status",power:"—",acc:"100%",species:166,next:"em 11 dias"},
+  {name:"Trick Room",type:"psychic",cat:"Status",power:"—",acc:"nunca erra",species:143,next:"em 8 dias"},
+  {name:"Triple Axel",type:"ice",cat:"Físico",power:"105",acc:"90%",species:34,next:"em 2 dias"},
+  {name:"U Turn",type:"bug",cat:"Físico",power:"70",acc:"100%",species:210,next:"em 8 dias"},
+  {name:"Upper Hand",type:"fighting",cat:"Físico",power:"65",acc:"100%",species:57,next:"em 6 dias"},
+  {name:"Uproar",type:"normal",cat:"Especial",power:"90",acc:"100%",species:276,next:"em 17 dias"},
+  {name:"Vacuum Wave",type:"fighting",cat:"Especial",power:"40",acc:"100%",species:47,next:"em 5 dias"},
+  {name:"Venom Drench",type:"poison",cat:"Status",power:"—",acc:"100%",species:45,next:"em 6 dias"},
+  {name:"Venoshock",type:"poison",cat:"Especial",power:"65",acc:"100%",species:113,next:"em 2 dias"},
+  {name:"Volt Switch",type:"electric",cat:"Especial",power:"70",acc:"100%",species:75,next:"em 15 dias"},
+  {name:"Water Gun",type:"water",cat:"Especial",power:"40",acc:"100%",species:57,next:"em 8 dias"},
+  {name:"Water Pledge",type:"water",cat:"Especial",power:"80",acc:"100%",species:28,next:"em 2 dias"},
+  {name:"Water Pulse",type:"water",cat:"Especial",power:"60",acc:"100%",species:251,next:"em 1 dia"},
+  {name:"Waterfall",type:"water",cat:"Físico",power:"80",acc:"100%",species:146,next:"em 7 dias"},
+  {name:"Weather Ball",type:"normal",cat:"Especial",power:"50",acc:"100%",species:149,next:"em 10 dias"},
+  {name:"Whirlpool",type:"water",cat:"Especial",power:"35",acc:"85%",species:169,next:"em 1 dia"},
+  {name:"Whirlwind",type:"normal",cat:"Status",power:"—",acc:"nunca erra",species:17,next:"em 18 dias"},
+  {name:"Wild Charge",type:"electric",cat:"Físico",power:"90",acc:"100%",species:137,next:"em 18 dias"},
+  {name:"Will O Wisp",type:"fire",cat:"Status",power:"—",acc:"85%",species:130,next:"em 15 dias"},
+  {name:"Work Up",type:"normal",cat:"Status",power:"—",acc:"nunca erra",species:280,next:"em 3 dias"},
+  {name:"X Scissor",type:"bug",cat:"Físico",power:"80",acc:"100%",species:117,next:"em 7 dias"},
+  {name:"Zap Cannon",type:"electric",cat:"Especial",power:"120",acc:"50%",species:75,next:"em 9 dias"},
+  {name:"Zen Headbutt",type:"psychic",cat:"Físico",power:"80",acc:"90%",species:303,next:"em 17 dias"}
+];
+
+const TM_MAP = new Map(TM_CATALOG.map(tm => [tm.name.toLowerCase().replace(/[^a-z0-9]/g,''), tm]));
+
+const TYPE_IDS = {
+  normal:1, fighting:2, flying:3, poison:4, ground:5, rock:6, bug:7, ghost:8, steel:9,
+  fire:10, water:11, grass:12, electric:13, psychic:14, ice:15, dragon:16, dark:17, fairy:18
+};
+const TYPE_LABELS = {
+  normal:"Normal", fighting:"Lutador", flying:"Voador", poison:"Veneno", ground:"Terra",
+  rock:"Pedra", bug:"Inseto", ghost:"Fantasma", steel:"Aço", fire:"Fogo", water:"Água",
+  grass:"Planta", electric:"Elétrico", psychic:"Psíquico", ice:"Gelo", dragon:"Dragão",
+  dark:"Sombrio", fairy:"Fada"
+};
+
+const TM_DISC_BASE = 'https://raw.githubusercontent.com/msikma/pokesprite/master/items/tm/';
+
+function tmDiscSprite(type) {
+  const typeName = type ? type.toLowerCase() : 'normal';
+  return `${TM_DISC_BASE}${typeName}.png`;
+}
+
+// ==== ORDEM CÍCLICA DAS TMs ====
+// Âncora oficial do IdleDex: 14/09/2026 (Dia 0).
+// Cada TM fica no dia definido pela posição dela na rotação oficial módulo 20.
+const DAY0 = new Date(Date.UTC(2026, 8, 14)); 
+
+const CYCLE = [
+  // Dia 0 — TMs nas posições 0, 20, ...
+  ["Crunch","Scorching Sands","Meteor Beam","Pay Day","Rock Throw","Hydro Pump","Double Edge","Fire Spin","Gunk Shot","Draco Meteor","Sky Attack","Fire Blast","Charge","Roost","Heat Crash","Heavy Slam"],
+  // Dia 1 — TMs nas posições 1, 21, ...
+  ["Razor Shell","Liquidation","Energy Ball","Superpower","Drill Run","Headbutt","Mega Kick","Throat Chop","Air Cutter","Future Sight","Drain Punch","Fire Punch","Iron Defense","Gyro Ball","Substitute","Endeavor"],
+  // Dia 2 — TMs nas posições 2, 22, ...
+  ["Whirlpool","Water Pulse","Surf","Psychic Fangs","Expanding Force","Assurance","Petal Blizzard","Psycho Cut","Cross Poison","Foul Play","Frenzy Plant","Dark Pulse","Agility","Reversal","Sandstorm","Aurora Veil"],
+  // Dia 3 — TMs nas posições 3, 23, ...
+  ["Water Pledge","Close Combat","Snore","Dragon Pulse","Venoshock","Triple Axel","Iron Head","Draining Kiss","Blaze Kick","Bug Buzz","Seismic Toss","Steel Beam","Calm Mind","Hard Press","Protect"],
+  // Dia 4 — TMs nas posições 4, 24, ...
+  ["Thunder Punch","Rollout","Incinerate","Silver Wind","Megahorn","Psybeam","Hyper Beam","Aura Sphere","Bug Bite","Ice Beam","Power Up Punch","Super Fang","Work Up","Electro Ball","Rest"],
+  // Dia 5 — TMs nas posições 5, 25, ...
+  ["Metal Claw","Sludge Wave","Phantom Force","Alluring Voice","Frost Breath","Echoed Voice","Rage","Brave Bird","Dynamic Punch","Bullet Seed","Burning Jealousy","Avalanche","Screech","Taunt","Defog"],
+  // Dia 6 — TMs nas posições 6, 26, ...
+  ["Aerial Ace","Power Whip","Vacuum Wave","Ice Spinner","Play Rough","Flame Charge","Psyshock","Disarming Voice","Infestation","Rock Slide","Flamethrower","Grassy Glide","Defense Curl","Encore","Electric Terrain"],
+  // Dia 7 — TMs nas posições 7, 27, ...
+  ["Air Slash","Hurricane","Dragon Claw","Rock Climb","Upper Hand","Low Sweep","Iron Tail","Pin Missile","Explosion","Dig","Round","Submission","Venom Drench","Low Kick","Stealth Rock"],
+  // Dia 8 — TMs nas posições 8, 28, ...
+  ["Bulldoze","X Scissor","Stored Power","Waterfall","Body Slam","Thief","Fly","Revenge","Stone Edge","Hydro Cannon","False Swipe","Skitter Smack","Eerie Impulse","Counter","Curse"],
+  // Dia 9 — TMs nas posições 9, 29, ...
+  ["Rock Smash","U Turn","Solar Beam","Trailblaze","Water Gun","Power Gem","Steel Wing","Tera Blast","Snarl","Skull Bash","Dragon Breath","Ice Punch","Swagger","Trick Room","Sleep Talk"],
+  // Dia 10 — TMs nas posições 10, 30, ...
+  ["Hidden Power","Scale Shot","Zap Cannon","Focus Blast","Solar Blade","Struggle Bug","Razor Wind","Dazzling Gleam","Mystical Fire","Temper Flare","Secret Power","Cosmic Power","Amnesia","Toxic Spikes","Grassy Terrain"],
+  // Dia 11 — TMs nas posições 11, 31, ...
+  ["Poison Jab","Psychic","Weather Ball","Smack Down","Acid Spray","Fire Fang","Hyper Voice","Sand Tomb","Fire Pledge","Shadow Ball","Electroweb","Coaching","Nasty Plot","Spikes","Pain Split"],
+  // Dia 12 — TMs nas posições 12, 32, ...
+  ["Horn Drill","Fury Cutter","Dive","Shadow Claw","Hex","Psychic Noise","Charge Beam","Supercell Slam","Take Down","Leaf Blade","Thunder","Captivate","Scary Face","Light Screen","Trick"],
+  // Dia 13 — TMs nas posições 13, 33, ...
+  ["Payback","Sludge Bomb","Bubble Beam","Blast Burn","Tri Attack","Flash Cannon","Leech Life","Knock Off","Selfdestruction","Mud Shot","Stomping Tantrum","Confide","Swords Dance","Psychic Terrain","Reflect"],
+  // Dia 14 — TMs nas posições 14, 34, ...
+  ["Mega Drain","Smart Strike","Pounce","Poltergeist","Thunderbolt","Bounce","Mud Slap","Egg Bomb","Muddy Water","High Horsepower","Giga Impact","Charm","Fake Tears","Snowscape","Teleport"],
+  // Dia 15 — TMs nas posições 15, 35, ...
+  ["Rock Blast","Ice Fang","Flare Blitz","Brine","Night Shade","Pluck","Strength","Brutal Swing","Icicle Spear","Darkest Lariat","Chilling Water","Dragon Dance","Thunder Wave","Rain Dance","Haze"],
+  // Dia 16 — TMs nas posições 16, 36, ...
+  ["Rock Tomb","Giga Drain","Mega Punch","Cut","Focus Punch","Leaf Storm","Bite","Thunder Fang","Dual Wingbeat","Volt Switch","Acrobatics","Bulk Up","Will O Wisp","Roar","Endure"],
+  // Dia 17 — TMs nas posições 17, 37, ...
+  ["Poison Tail","Scald","Dragon Tail","Lash Out","Misty Explosion","Flip Turn","Lunge","Tail Slap","Earthquake","Magical Leaf","Sky Drop","Feather Dance","Toxic","Detect","Safeguard"],
+  // Dia 18 — TMs nas posições 18, 38, ...
+  ["Facade","Seed Bomb","Body Press","Shock Wave","Dream Eater","Blizzard","Zen Headbutt","Fissure","Uproar","Pollen Puff","Icy Wind","Rock Polish","Confuse Ray","Grass Knot","Misty Terrain"],
+  // Dia 19 — TMs nas posições 19, 39, ...
+  ["Earth Power","Grass Pledge","Swift","Brick Break","Overheat","Breaking Swipe","Retaliate","Wild Charge","Outrage","Dragon Rage","Heat Wave","Metal Sound","Soft Boiled","Whirlwind","Sunny Day"]
+];
+
+function hojeBrasilia(){
+  const agora = new Date();
+  const fmt = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    year:'numeric', month:'2-digit', day:'2-digit'
+  });
+  const partes = fmt.formatToParts(agora);
+  const get = t => partes.find(p => p.type===t)?.value;
+  const y = parseInt(get('year'),10);
+  const m = parseInt(get('month'),10)-1;
+  const d = parseInt(get('day'),10);
+  return new Date(Date.UTC(y,m,d));
+}
+
+function cicloIndex(date){
+  const dias = Math.round((date - DAY0) / 86400000);
+  return ((dias % 20) + 20) % 20;
+}
+
+function diasAteTM(nome, date=hojeBrasilia()){
+  const alvo=nome.toLowerCase().replace(/[^a-z0-9]/g,'');
+  const hojeIdx=cicloIndex(date);
+  for(let distancia=0; distancia<20; distancia++){
+    const dia=CYCLE[(hojeIdx+distancia)%20]||[];
+    if(dia.some(tm=>tm.toLowerCase().replace(/[^a-z0-9]/g,'')===alvo)) return distancia;
+  }
+  return null;
+}
+
+function formatarData(date){
+  const dias = ['dom','seg','ter','qua','qui','sex','sáb'];
+  const meses = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  return `${dias[date.getUTCDay()]}, ${String(date.getUTCDate()).padStart(2,'0')}/${String(date.getUTCMonth()+1).padStart(2,'0')}`;
+}
+
+// ==== RELÓGIO EM TEMPO REAL ====
+function updateClock() {
+  const el = document.getElementById('liveClock');
+  if (!el) return;
+  const agora = new Date();
+  const fmt = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+    hour: '2-digit', minute: '2-digit', second: '2-digit'
+  });
+  el.textContent = fmt.format(agora);
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ==== REGISTRO DE TMs E LOCALSTORAGE ====
+let myTMs = new Set();
+
+function loadTMsFromStorage() {
+  const saved = localStorage.getItem('idledex_my_tms');
+  if (saved) {
+    try {
+      const list = JSON.parse(saved);
+      myTMs = new Set(list);
+      document.getElementById('tmRegisterInput').value = list.map(k => {
+        const tm = TM_CATALOG.find(t => t.name.toLowerCase().replace(/[^a-z0-9]/g,'') === k);
+        return tm ? `${tm.prefix==='HM'?'HM':'TM'} ${tm.name}` : '';
+      }).filter(Boolean).join('\n');
+      updateRegisterStatus();
+    } catch(e) {}
+  }
+}
+
+function saveTMsToStorage() {
+  localStorage.setItem('idledex_my_tms', JSON.stringify([...myTMs]));
+}
+
+function parseRegisterInput(str) {
+  let parts = str.split(/[\n,;]+/);
+  let validKeys = new Set();
+  parts.forEach(p => {
+    let clean = p.trim().replace(/^(TM|HM)\s+/i, '').toLowerCase().replace(/[^a-z0-9]/g,'');
+    if (TM_MAP.has(clean)) {
+      validKeys.add(clean);
+    }
+  });
+  return validKeys;
+}
+
+function applyTmRegister() {
+  const input = document.getElementById('tmRegisterInput').value;
+  myTMs = parseRegisterInput(input);
+  saveTMsToStorage();
+  updateRegisterStatus();
+  renderTMCatalog();
+  renderCalendar();
+}
+
+function clearTmRegister() {
+  document.getElementById('tmRegisterInput').value = '';
+  myTMs.clear();
+  saveTMsToStorage();
+  updateRegisterStatus();
+  renderTMCatalog();
+  renderCalendar();
+}
+
+function saveMissingTMs() {
+  const missing = TM_CATALOG.filter(tm => {
+    const key = tm.name.toLowerCase().replace(/[^a-z0-9]/g,'');
+    return !myTMs.has(key);
+  });
+  const text = missing.map(tm => `${tm.prefix==='HM'?'HM':'TM'} ${tm.name}`).join('\n');
+  document.getElementById('tmRegisterInput').value = text;
+  applyTmRegister();
+}
+
+function removeTmFromList(key) {
+  myTMs.delete(key);
+  saveTMsToStorage();
+  
+  const text = [...myTMs].map(k => {
+    const tm = TM_CATALOG.find(t => t.name.toLowerCase().replace(/[^a-z0-9]/g,'') === k);
+    return tm ? `${tm.prefix==='HM'?'HM':'TM'} ${tm.name}` : '';
+  }).filter(Boolean).join('\n');
+  document.getElementById('tmRegisterInput').value = text;
+  
+  updateRegisterStatus();
+  renderTMCatalog();
+  renderCalendar();
+}
+
+function updateRegisterStatus() {
+  const total = TM_CATALOG.length;
+  const have = myTMs.size;
+  const miss = total - have;
+  document.getElementById('tmRegisterStatus').innerHTML = `<b>${have}</b> registradas, <b>${miss}</b> faltando.`;
+}
+
+// ==== POKEAPI NO PVE ====
+const pveInput = document.getElementById('pveName');
+const pveSuggestions = document.getElementById('pveSuggestions');
+const pveCard = document.getElementById('pveApiCard');
+const pveSprite = document.getElementById('pveSprite');
+const pveTitle = document.getElementById('pveApiTitle');
+const pveTypes = document.getElementById('pveApiTypes');
+const pveStats = document.getElementById('pveApiStats');
+const pveMoves = document.getElementById('pveApiMoves');
+
+let timer, listCache = null, spriteCache = {};
+
+async function lista() {
+  if(listCache) return listCache;
+  const r = await fetch('https://pokeapi.co/api/v2/pokemon?limit=2000');
+  const j = await r.json();
+  listCache = j.results.map(x => x.name);
+  return listCache;
+}
+
+function normalizarNome(s) {
+  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '').trim();
+}
+
+function levenshtein(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = a[i - 1] === b[j - 1]
+        ? dp[i - 1][j - 1]
+        : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+    }
+  }
+  return dp[m][n];
+}
+
+async function resolverNomePokemon(entrada) {
+  const alvo = normalizarNome(entrada);
+  if (!alvo) return { nome: null, candidatos: [] };
+  const listaCompleta = await lista();
+  const exato = listaCompleta.find(n => normalizarNome(n) === alvo);
+  if (exato) return { nome: exato, candidatos: [] };
+  const prefixo = listaCompleta.filter(n => normalizarNome(n).startsWith(alvo));
+  if (prefixo.length === 1) return { nome: prefixo[0], candidatos: [] };
+  if (prefixo.length > 1) {
+    prefixo.sort((a, b) => a.length - b.length);
+    return { nome: prefixo[0], candidatos: prefixo.slice(0, 6) };
+  }
+  const substring = listaCompleta.filter(n => normalizarNome(n).includes(alvo));
+  if (substring.length === 1) return { nome: substring[0], candidatos: [] };
+  if (substring.length > 1) {
+    substring.sort((a, b) => a.length - b.length);
+    return { nome: substring[0], candidatos: substring.slice(0, 6) };
+  }
+  const ranqueados = listaCompleta.map(n => ({ n, d: levenshtein(alvo, normalizarNome(n)) })).sort((a, b) => a.d - b.d);
+  const melhor = ranqueados[0];
+  const limite = Math.max(2, Math.floor(alvo.length * 0.4));
+  if (melhor && melhor.d <= limite) {
+    return { nome: melhor.n, candidatos: ranqueados.slice(1, 6).map(x => x.n) };
+  }
+  return { nome: null, candidatos: ranqueados.slice(0, 6).map(x => x.n) };
+}
+
+async function sugerir() {
+  const q = pveInput.value.trim().toLowerCase();
+  if(q.length < 2) { pveSuggestions.classList.remove('show'); return; }
+  const list = await lista();
+  const qn = normalizarNome(q);
+  const found = list.filter(n => normalizarNome(n).startsWith(qn)).slice(0, 8);
+  const itens = await Promise.all(found.map(async n => {
+    if(!spriteCache[n]){
+      try{
+        const r = await fetch('https://pokeapi.co/api/v2/pokemon/' + encodeURIComponent(n));
+        const j = await r.json();
+        spriteCache[n] = j.sprites.other?.['official-artwork']?.front_default || j.sprites.front_default || '';
+      }catch(e){ spriteCache[n] = ''; }
+    }
+    return {nome:n, sprite:spriteCache[n]};
+  }));
+  pveSuggestions.innerHTML = itens.map(x => `<button type="button" data-name="${x.nome}">${x.sprite ? `<img src="${x.sprite}" alt="">` : ''}<span>${x.nome}</span></button>`).join('');
+  pveSuggestions.classList.toggle('show', itens.length > 0);
+  pveSuggestions.querySelectorAll('button').forEach(b => b.onclick = () => {
+    pveInput.value = b.dataset.name;
+    pveSuggestions.classList.remove('show');
+    buscar();
+  });
+}
+
+window.buscar = async function() {
+  const nome = pveInput.value.trim().toLowerCase();
+  if(!nome) { pveCard.classList.remove('show'); return; }
+  pveCard.classList.add('show');
+  pveTitle.textContent = 'Consultando PokéAPI...';
+  pveTypes.innerHTML = ''; pveStats.innerHTML = ''; pveMoves.textContent = '';
+  try {
+    // Resolve grafias próximas, por exemplo: "yvental" -> "yveltal".
+    const resolvido = await resolverNomePokemon(nome);
+    if(!resolvido.nome) throw new Error('Pokémon não encontrado');
+    const r = await fetch('https://pokeapi.co/api/v2/pokemon/' + encodeURIComponent(resolvido.nome));
+    if(!r.ok) throw 0;
+    const p = await r.json();
+    pveSprite.src = p.sprites.other?.['official-artwork']?.front_default || p.sprites.front_default;
+    pveTitle.textContent = p.name + ' #' + String(p.id).padStart(3, '0');
+    const typeNames = p.types.map(t => t.type.name);
+    pveTypes.innerHTML = '<div class="poke-types">Tipos: ' + typeNames.map(t => '<span>' + t + '</span>').join('') + '</div>';
+    pveStats.innerHTML = p.stats.map(x => '<span>' + x.stat.name.toUpperCase() + ': ' + x.base_stat + '</span>').join('');
+    const tmMoves = p.moves.filter(x => x.version_group_details?.some(v => v.move_learn_method?.name === 'machine'));
+    // A PokéAPI retorna os golpes com hífen (ex.: dark-pulse), enquanto o
+    // catálogo do IdleDex usa espaços. A chave normalizada permite cruzar os dois.
+    const tmsCompatíveis = tmMoves.map(({move}) => {
+      const tm = TM_MAP.get(normalizarNome(move.name));
+      return tm ? {move, tm} : null;
+    }).filter(Boolean);
+    if (tmsCompatíveis.length) {
+      pveMoves.innerHTML = `<div class="pve-tm-filter"><label for="pveTmFilter">Filtrar TMs:</label><select id="pveTmFilter"><option value="all">Todas as TMs</option><option value="spa">TMs SP. ATK (Especiais)</option><option value="atk">TMs ATK (Físicas)</option><option value="buff">Buffs</option><option value="debuff">Debuffs</option></select></div><strong class="pve-tm-title">TMs compatíveis do IdleDex (<span id="pveTmCount">${tmsCompatíveis.length}</span>)</strong><div class="pve-tm-grid" id="pveTmGrid"></div>`;
+      const renderPveTMs = (filtro='all') => {
+        const filtradas = tmsCompatíveis.filter(({move,tm}) => {
+          if (filtro === 'spa') return tm.cat === 'Especial';
+          if (filtro === 'atk') return tm.cat === 'Físico';
+          if (filtro === 'buff') return Boolean(RAID_BUFFS[chaveGolpe(move.name)]);
+          if (filtro === 'debuff') return Boolean(RAID_DEBUFFS[chaveGolpe(move.name)]);
+          return true;
+        });
+        document.getElementById('pveTmCount').textContent = filtradas.length;
+        document.getElementById('pveTmGrid').innerHTML = filtradas.length
+          ? filtradas.map(({move,tm})=>`<div class="pve-tm-card"><img src="${tmDiscSprite(tm.type)}" alt="TM ${tm.type}"><div><b>${tm.prefix==='HM'?'HM':'TM'} ${tm.name}</b><small>${TYPE_LABELS[tm.type]||tm.type} · ${tm.cat} · Poder ${tm.power} · Precisão ${tm.acc}</small></div></div>`).join('')
+          : '<p class="pve-tm-empty">Nenhuma TM desse filtro foi encontrada para este Pokémon.</p>';
+      };
+      document.getElementById('pveTmFilter').addEventListener('change', e => renderPveTMs(e.target.value));
+      renderPveTMs();
+    } else {
+      pveMoves.innerHTML = '<p>Nenhuma TM compatível deste Pokémon foi encontrada no catálogo do IdleDex.</p>';
+    }
+  } catch(e) {
+    pveTitle.textContent = 'Pokémon não encontrado';
+    pveSprite.removeAttribute('src');
+    pveTypes.textContent = 'Escolha um resultado ou digite um nome válido.';
+  }
+}
+
+pveInput?.addEventListener('input', () => {
+  clearTimeout(timer);
+  timer = setTimeout(() => { sugerir(); buscar(); }, 300);
+});
+document.addEventListener('click', e => {
+  if(!e.target.closest('.poke-search-wrap')) pveSuggestions?.classList.remove('show');
+});
+
+$('#pveAnalyze').onclick=()=>{
+  let n = $('#pveName').value || 'Pokémon';
+  let iv = parseInt($('#pveIV').value) || 0;
+  let ivText = iv >= 150 ? 'Excelente' : iv >= 100 ? 'Bom' : 'Precisa melhorar';
+  show('pveResult', `
+    <div class="form-card" style="margin-top:16px;">
+      <h3 style="color:var(--deep); margin-top:0;">Avaliação PvE: ${n}</h3>
+      <p>IV Total: <b>${iv}/186</b> (${ivText}).</p>
+      <p>Use golpes reais do jogo, maximize o atributo principal e leve uma alternativa para a fraqueza do boss.</p>
+      <div class="move-list">
+        <span class="move">STAB principal</span>
+        <span class="move">Cobertura PvE</span>
+        <span class="move">Golpe carregado</span>
+      </div>
+    </div>
+  `);
+};
+
+// ==== RAID BOSSES ====
+const raidBossesList = [
+  { display: 'Articuno', api: 'articuno' }, { display: 'Zapdos', api: 'zapdos' },
+  { display: 'Moltres', api: 'moltres' }, { display: 'Ho-Oh', api: 'ho-oh' },
+  { display: 'Lugia', api: 'lugia' }, { display: 'Mewtwo', api: 'mewtwo' },
+  { display: 'Reshiram', api: 'reshiram' }, { display: 'Zekrom', api: 'zekrom' },
+  { display: 'Kyurem', api: 'kyurem' }, { display: 'Xerneas', api: 'xerneas' },
+  { display: 'Yveltal', api: 'yveltal' }
+];
+const raidBossData = {};
+const raidGrid = document.getElementById('raidGrid');
+
+const typeChart = {
+  normal: { rock: 0.5, ghost: 0, steel: 0.5 },
+  fire: { fire: 0.5, water: 0.5, grass: 2, ice: 2, bug: 2, rock: 0.5, dragon: 0.5, steel: 2 },
+  water: { fire: 2, water: 0.5, grass: 0.5, ground: 2, rock: 2, dragon: 0.5 },
+  electric: { water: 2, electric: 0.5, grass: 0.5, ground: 0, flying: 2, dragon: 0.5 },
+  grass: { fire: 0.5, water: 2, grass: 0.5, poison: 0.5, ground: 2, flying: 0.5, bug: 0.5, rock: 2, dragon: 0.5, steel: 0.5 },
+  ice: { fire: 0.5, water: 0.5, grass: 2, ice: 0.5, ground: 2, flying: 2, dragon: 2, steel: 0.5 },
+  fighting: { normal: 2, ice: 2, poison: 0.5, flying: 0.5, psychic: 0.5, bug: 0.5, rock: 2, ghost: 0, dark: 2, steel: 2, fairy: 0.5 },
+  poison: { grass: 2, poison: 0.5, ground: 0.5, rock: 0.5, ghost: 0.5, steel: 0, fairy: 2 },
+  ground: { fire: 2, electric: 2, grass: 0.5, poison: 2, flying: 0, bug: 0.5, rock: 2, steel: 2 },
+  flying: { electric: 0.5, grass: 2, fighting: 2, bug: 2, rock: 0.5, steel: 0.5 },
+  psychic: { fighting: 2, poison: 2, psychic: 0.5, dark: 0, steel: 0.5 },
+  bug: { fire: 0.5, grass: 2, fighting: 0.5, poison: 0.5, flying: 0.5, psychic: 2, ghost: 0.5, dark: 2, steel: 0.5, fairy: 0.5 },
+  rock: { fire: 2, ice: 2, fighting: 0.5, ground: 0.5, flying: 2, bug: 2, steel: 0.5 },
+  ghost: { normal: 0, psychic: 2, ghost: 2, dark: 0.5 },
+  dragon: { dragon: 2, steel: 0.5, fairy: 0 },
+  dark: { fighting: 0.5, psychic: 2, ghost: 2, dark: 0.5, fairy: 0.5 },
+  steel: { fire: 0.5, water: 0.5, electric: 0.5, ice: 2, rock: 2, steel: 0.5, fairy: 2 },
+  fairy: { fire: 0.5, fighting: 2, poison: 0.5, dragon: 2, dark: 2, steel: 0.5 }
+};
+
+const tmCache = new Map();
+async function getMoveDetails(url) {
+  if (tmCache.has(url)) return tmCache.get(url);
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    const det = { name: data.name.replace(/-/g, ' '), type: data.type.name, power: data.power };
+    tmCache.set(url, det);
+    return det;
+  } catch { tmCache.set(url, null); return null; }
+}
+
+async function carregarRaidBosses() {
+  if(!raidGrid) return;
+  let htmlCards = '';
+  for(const boss of raidBossesList) {
+    try {
+      const r = await fetch('https://pokeapi.co/api/v2/pokemon/' + boss.api);
+      const p = await r.json();
+      const spriteUrl = p.sprites.other?.['official-artwork']?.front_default || p.sprites.front_default;
+      const types = p.types.map(t => t.type.name);
+      raidBossData[boss.api] = { display: boss.display, types, sprite: spriteUrl };
+      htmlCards += `<div class="raid-card" onclick="selecionarBoss('${boss.api}')">
+        <img src="${spriteUrl}" alt="${boss.display}"><strong>${boss.display}</strong>
+        <span>Clique para analisar</span></div>`;
+    } catch(e) {
+      htmlCards += `<div class="raid-card"><strong>${boss.display}</strong><span>Erro ao carregar</span></div>`;
+    }
+  }
+  raidGrid.innerHTML = htmlCards;
+}
+
+window.selecionarBoss = function(bossName) {
+  go('pve');
+  document.getElementById('pveName').value = bossName;
+  buscar();
+  setTimeout(() => {
+    document.getElementById('pveApiCard').scrollIntoView({behavior: 'smooth', block: 'center'});
+  }, 100);
+}
+carregarRaidBosses();
+
+// ==== ANÁLISE CONTRA BOSSES ====
+const RAID_BUFFS={
+  'swords dance':'Ataque +2','dragon dance':'Ataque +1 e Velocidade +1','bulk up':'Ataque +1 e Defesa +1',
+  'calm mind':'Ataque Especial +1 e Defesa Especial +1','nasty plot':'Ataque Especial +2','work up':'Ataque +1 e Ataque Especial +1',
+  'agility':'Velocidade +2','iron defense':'Defesa +2','amnesia':'Defesa Especial +2','charge':'potencializa o próximo golpe Elétrico',
+  'growth':'Ataque e Ataque Especial +1','howl':'Ataque +1','cosmic power':'Defesa e Defesa Especial +1'
+};
+const RAID_DEBUFFS={
+  'screech':'Defesa do boss -2','fake tears':'Defesa Especial do boss -2','metal sound':'Defesa Especial do boss -2',
+  'scary face':'Velocidade do boss -2','charm':'Ataque do boss -2','swagger':'confunde e aumenta o Ataque do boss',
+  'will-o-wisp':'queimadura: reduz dano físico do boss','pounce':'Velocidade do boss -1','breaking swipe':'Ataque do boss -1',
+  'lunge':'Ataque do boss -1','struggle bug':'Ataque Especial do boss -1','icy wind':'Velocidade do boss -1'
+};
+function chaveGolpe(nome){return nome.toLowerCase().replace(/-/g,' ').trim();}
+function planoRaid(moves,bossTypes){
+  const buffs=moves.filter(m=>RAID_BUFFS[chaveGolpe(m.name)]);
+  const debuffs=moves.filter(m=>RAID_DEBUFFS[chaveGolpe(m.name)]);
+  const ataques=moves.filter(m=>Number(m.power)>0).map(m=>{
+    let mult=1; for(const t of bossTypes) mult*=typeChart[m.type]?.[t]??1;
+    return {...m,mult,score:mult*Number(m.power)};
+  }).sort((a,b)=>b.score-a.score).slice(0,5);
+  return {buffs,debuffs,ataques};
+}
+async function analisarContraBosses() {
+  const input = document.getElementById('raidPokeInput');
+  const resultDiv = document.getElementById('raidAnalysisResult');
+  const name = input.value.trim();
+  if (!name) { resultDiv.innerHTML = '<p style="color:#c62828;">Digite o nome de um Pokémon.</p>'; return; }
+  if (Object.keys(raidBossData).length < raidBossesList.length) {
+    resultDiv.innerHTML = '<p style="color:#c62828;">Aguarde o carregamento dos bosses...</p>'; return;
+  }
+  resultDiv.innerHTML = '<p>Procurando Pokémon...</p>';
+  try {
+    const resolvido = await resolverNomePokemon(name);
+    if (!resolvido.nome) {
+      const sug = resolvido.candidatos.length
+        ? `<p>Não encontrei "<b>${name}</b>". Você quis dizer:</p>
+           <div style="display:flex; gap:6px; flex-wrap:wrap;">
+             ${resolvido.candidatos.map(c => `<button type="button" class="move" style="cursor:pointer;"
+                  onclick="document.getElementById('raidPokeInput').value='${c}';document.getElementById('raidAnalyzeBtn').click();">
+                  ${c}</button>`).join('')}</div>`
+        : '<p style="color:#c62828;">Pokémon não encontrado. Verifique o nome.</p>';
+      resultDiv.innerHTML = sug; return;
+    }
+    let aviso = '';
+    if (normalizarNome(name) !== normalizarNome(resolvido.nome)) {
+      aviso = `<p style="color:#8a1528;">Interpretado como: <b style="text-transform:capitalize;">${resolvido.nome}</b></p>`;
+    }
+    resultDiv.innerHTML = aviso + '<p>Carregando dados do Pokémon...</p>';
+    const pokemonRes = await fetch(`https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(resolvido.nome)}`);
+    if (!pokemonRes.ok) throw new Error(`PokéAPI retornou ${pokemonRes.status} para "${resolvido.nome}"`);
+    const pokemon = await pokemonRes.json();
+    const tmMoves = pokemon.moves.filter(m => m.version_group_details.some(v => v.move_learn_method.name === 'machine'));
+    if (tmMoves.length === 0) {
+      resultDiv.innerHTML = aviso + `<p><b>${pokemon.name}</b> não possui TMs compatíveis.</p>`; return;
+    }
+    resultDiv.innerHTML = aviso + `<p>Analisando TMs do IdleDex...</p>`;
+    const moveDetails = await Promise.all(tmMoves.map(m => getMoveDetails(m.move.url)));
+    const validMoves = moveDetails.filter(m => m && m.type);
+
+    const idledexMoves = validMoves.filter(m => {
+      const key = m.name.toLowerCase().replace(/[^a-z0-9]/g,'');
+      return TM_MAP.has(key);
+    });
+
+    const tmsCompatíveis = idledexMoves.map(m => {
+      const key = m.name.toLowerCase().replace(/[^a-z0-9]/g,'');
+      return {move:m, tm:TM_MAP.get(key)};
+    }).filter(x => x.tm);
+
+    if (idledexMoves.length === 0) {
+      resultDiv.innerHTML = aviso + `<p>Nenhuma TM compatível com <b>${pokemon.name}</b> faz parte do catálogo do IdleDex.</p>`; return;
+    }
+
+    const movesByType = {};
+    idledexMoves.forEach(m => {
+      if (!movesByType[m.type]) movesByType[m.type] = [];
+      movesByType[m.type].push(m);
+    });
+
+    const pokemonSprite=pokemon.sprites.other?.['official-artwork']?.front_default||pokemon.sprites.front_default||'';
+    let html = `<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;"><img src="${pokemonSprite}" alt="${pokemon.name}" style="width:72px;height:72px;object-fit:contain;image-rendering:pixelated;background:#dce8c6;border:3px solid var(--line);"><h4 style="color:var(--deep);margin:0;">Resultados para <span style="text-transform:capitalize;">${pokemon.name}</span> <small style="font-weight:400;color:#83917b;display:block;">(TMs do IdleDex)</small></h4></div>`;
+    let hasAny = false;
+    for (const [api, boss] of Object.entries(raidBossData)) {
+      const fourX = [], twoX = [];
+      for (const [type, moves] of Object.entries(movesByType)) {
+        let mult = 1;
+        for (const defType of boss.types) mult *= typeChart[type]?.[defType] ?? 1;
+        if (mult >= 4) fourX.push({ type, moves });
+        else if (mult >= 2) twoX.push({ type, moves });
+      }
+      const plano=planoRaid(idledexMoves,boss.types);
+      if (fourX.length || twoX.length || plano.buffs.length || plano.debuffs.length || plano.ataques.length) {
+        hasAny = true;
+        html += `<div style="margin-bottom:15px; padding:10px; border:3px solid var(--line); background:var(--screen2);">`;
+        html += `<div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">`;
+        html += `<img src="${boss.sprite}" style="width:48px; height:48px; image-rendering:pixelated;" alt="${boss.display}">`;
+        html += `<strong style="font-size:20px; color:var(--deep); text-transform:capitalize;">${boss.display}</strong></div>`;
+        if (fourX.length) {
+          html += `<div style="color:#d8213a; font-weight:bold;">4x efetivo:</div>`;
+          fourX.forEach(f => {
+            html += `<div style="margin-left:15px; display:flex; align-items:center; gap:6px;">
+              <img src="${tmDiscSprite(f.type)}" style="width:24px;height:24px;image-rendering:pixelated;">
+              Tipo ${f.type}: ${f.moves.slice(0,5).map(m=>m.name).join(', ')}${f.moves.length>5?'...':''}</div>`;
+          });
+        }
+        if (twoX.length) {
+          html += `<div style="color:#c62828; font-weight:bold;">2x efetivo:</div>`;
+          twoX.forEach(t => {
+            html += `<div style="margin-left:15px; display:flex; align-items:center; gap:6px;">
+              <img src="${tmDiscSprite(t.type)}" style="width:24px;height:24px;image-rendering:pixelated;">
+              Tipo ${t.type}: ${t.moves.slice(0,5).map(m=>m.name).join(', ')}${t.moves.length>5?'...':''}</div>`;
+          });
+        }
+        html += `<div class="raid-plan-grid">
+          <div class="raid-plan buff"><h5>Buffs para aumentar o dano</h5>${plano.buffs.length?plano.buffs.map(m=>`<span class="raid-move-row"><img src="${tmDiscSprite(m.type)}" alt="TM ${m.type}"><span><b>${m.name}</b><small>${RAID_BUFFS[chaveGolpe(m.name)]}</small></span></span>`).join(''):'<span>Nenhum buff compatível encontrado nas TMs.</span>'}</div>
+          <div class="raid-plan debuff"><h5>Debuffs no boss</h5>${plano.debuffs.length?plano.debuffs.map(m=>`<span class="raid-move-row"><img src="${tmDiscSprite(m.type)}" alt="TM ${m.type}"><span><b>${m.name}</b><small>${RAID_DEBUFFS[chaveGolpe(m.name)]}</small></span></span>`).join(''):'<span>Nenhum debuff compatível encontrado nas TMs.</span>'}</div>
+          <div class="raid-plan attack"><h5>Ataques para maximizar</h5>${plano.ataques.length?plano.ataques.map(m=>`<span class="raid-move-row"><img src="${tmDiscSprite(m.type)}" alt="TM ${m.type}"><span><b>${m.name}</b><small>${m.power} poder · multiplicador ${m.mult}x</small></span></span>`).join(''):'<span>Nenhum ataque de dano encontrado.</span>'}</div>
+        </div>`;
+        html += `</div>`;
+      }
+    }
+    if (!hasAny) html += `<p>Nenhum boss é fraco a alguma TM do IdleDex de <b>${pokemon.name}</b>.</p>`;
+    resultDiv.innerHTML = html;
+  } catch (e) {
+    resultDiv.innerHTML = `<p style="color:#c62828;">Erro: ${e.message}</p>`;
+  }
+}
+document.getElementById('raidAnalyzeBtn').addEventListener('click', analisarContraBosses);
+
+// ==== CATÁLOGO DE TMs ====
+function renderTMCatalog(){
+  const q = document.getElementById('tmSearch').value.trim().toLowerCase();
+  const typeFilter = document.getElementById('tmTypeFilter').value;
+  const grid = document.getElementById('tmGrid');
+  
+  const hoje = hojeBrasilia();
+  const idxHoje = cicloIndex(hoje);
+  const tmsHojeSet = new Set(CYCLE[idxHoje]);
+
+  const filtrados = TM_CATALOG.filter(tm => {
+    const key = tm.name.toLowerCase().replace(/[^a-z0-9]/g,'');
+    if (myTMs.size > 0 && myTMs.has(key)) return false; 
+
+    if (typeFilter && tm.type !== typeFilter) return false;
+    if (q && !tm.name.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if (!filtrados.length) {
+    grid.innerHTML = '<p style="grid-column:1/-1;color:#671324;">Nenhuma TM encontrada com esse filtro.</p>';
+    return;
+  }
+  grid.innerHTML = filtrados.map(tm => {
+    const isToday = tmsHojeSet.has(tm.name);
+    const distancia = diasAteTM(tm.name, hoje);
+    const badge = isToday ? `<span class="tm-badge-today">HOJE</span>` : '';
+    
+    return `
+    <div class="tm-card ${isToday ? 'today-tm' : ''}">
+      <img class="tm-type-icon" src="${tmDiscSprite(tm.type)}" alt="Disco TM ${TYPE_LABELS[tm.type]||tm.type}" title="${TYPE_LABELS[tm.type]||tm.type}">
+      <div class="tm-info">
+        <div class="tm-name">${tm.prefix==='HM'?'HM':'TM'} ${tm.name} ${badge}</div>
+        <div class="tm-meta">
+          <b>Tipo:</b> ${TYPE_LABELS[tm.type]||tm.type} · <b>Categoria:</b> ${tm.cat}<br>
+          <b>Poder:</b> ${tm.power} · <b>Precisão:</b> ${tm.acc}<br>
+          <b>Espécies que aprendem:</b> ${tm.species}
+        </div>
+        <div class="tm-next ${isToday?'today':''}">Próxima vitrine: ${isToday ? 'HOJE' : distancia===null ? 'fora do ciclo' : `em ${distancia} ${distancia===1?'dia':'dias'}`}</div>
+      </div>
+      <button class="btn-remove-tm" title="Remover da minha lista (já tenho)" onclick="removeTmFromList('${tm.name.toLowerCase().replace(/[^a-z0-9]/g,'')}')">&times;</button>
+    </div>
+  `}).join('');
+}
+
+function initTMCatalog(){
+  const typeFilter = document.getElementById('tmTypeFilter');
+  const tipos = [...new Set(TM_CATALOG.map(t => t.type))].sort();
+  tipos.forEach(t => {
+    const opt = document.createElement('option');
+    opt.value = t; opt.textContent = TYPE_LABELS[t] || t;
+    typeFilter.appendChild(opt);
+  });
+  document.getElementById('tmSearch').addEventListener('input', renderTMCatalog);
+  typeFilter.addEventListener('change', renderTMCatalog);
+  
+  document.getElementById('btnApplyTmRegister').addEventListener('click', applyTmRegister);
+  document.getElementById('btnClearTmRegister').addEventListener('click', clearTmRegister);
+  document.getElementById('btnSaveMissing').addEventListener('click', saveMissingTMs);
+  
+  loadTMsFromStorage();
+  renderTMCatalog();
+}
+initTMCatalog();
+
+// ==== CALENDÁRIO EM TEMPO REAL ====
+function renderMissingBar(hoje){
+  const bar=document.getElementById('tmMissingBar');
+  if(!bar) return;
+  const seen=new Set(); const faltantes=[];
+  for(let i=0;i<30;i++){
+    const data=new Date(hoje.getTime()+i*86400000);
+    const idx=(cicloIndex(hoje)+i)%20;
+    (CYCLE[idx]||[]).forEach(nome=>{
+      const key=nome.toLowerCase().replace(/[^a-z0-9]/g,'');
+      if(!myTMs.has(key) && !seen.has(key)){seen.add(key);faltantes.push({nome,data:formatarData(data),i});}
+    });
+  }
+  bar.innerHTML='<strong>TMs que ainda faltam ('+faltantes.length+')</strong><div class="tm-missing-list">'+
+    (faltantes.length ? faltantes.slice(0,40).map(x=>'<span class="tm-missing-chip">TM '+x.nome+' · '+(x.i===0?'hoje':x.data)+'</span>').join('') : '<span>Você já possui as TMs das próximas vitrines.</span>')+
+    '</div>';
+}
+function renderCalendar(){
+  const hoje = hojeBrasilia();
+  renderMissingBar(hoje);
+  const idxHoje = cicloIndex(hoje);
+  const hideOwned = document.getElementById('chkHideOwned').checked;
+
+  const tmsHoje = CYCLE[idxHoje];
+  const todayDiv = document.getElementById('calendarToday');
+  
+  let visibleCount = 0;
+  let todayHtml = tmsHoje.map(nome => {
+    const key = nome.toLowerCase().replace(/[^a-z0-9]/g,'');
+    const tm = TM_MAP.get(key);
+    const isOwned = myTMs.has(key);
+    if (hideOwned && isOwned) return '';
+    visibleCount++;
+    return `<span class="${isOwned?'owned-tm':'missing-tm'}">${tm?`<img src="${tmDiscSprite(tm.type)}" alt="">`:''}TM ${nome}</span>`;
+  }).join('');
+
+  if (hideOwned && visibleCount === 0) {
+    todayDiv.innerHTML = '';
+  } else {
+    todayDiv.innerHTML = `
+      <div class="cal-day today">
+        <h4>Hoje na vitrine · ${formatarData(hoje)} <span class="badge">HOJE</span></h4>
+        <div class="cal-tms">${todayHtml}</div>
+      </div>
+    `;
+  }
+
+  const listDiv = document.getElementById('calendarList');
+  let html = '';
+  for (let i = 1; i <= 30; i++) {
+    const data = new Date(hoje.getTime() + i * 86400000);
+    const idx = (idxHoje + i) % 20;
+    const tms = CYCLE[idx];
+    
+    let dayVisibleCount = 0;
+    let tmsHtml = tms.map(nome => {
+      const key = nome.toLowerCase().replace(/[^a-z0-9]/g,'');
+      const tm = TM_MAP.get(key);
+      const isOwned = myTMs.has(key);
+      if (hideOwned && isOwned) return '';
+      dayVisibleCount++;
+      return `<span class="${isOwned?'owned-tm':'missing-tm'}">${tm?`<img src="${tmDiscSprite(tm.type)}" alt="">`:''}TM ${nome}</span>`;
+    }).join('');
+
+    if (hideOwned && dayVisibleCount === 0) continue; 
+
+    html += `
+      <div class="cal-day">
+        <h4>${formatarData(data)}</h4>
+        <div class="cal-tms">${tmsHtml}</div>
+      </div>
+    `;
+  }
+  
+  if (html === '' && hideOwned) {
+    listDiv.innerHTML = '<p style="color:#671324; font-weight:700;">Você já possui todas as TMs dos próximos 30 dias!</p>';
+  } else {
+    listDiv.innerHTML = html;
+  }
+}
+
+document.getElementById('chkHideOwned').addEventListener('change', renderCalendar);
+document.getElementById('btnPdfToday').addEventListener('click', baixarPdfHoje);
+document.getElementById('btnPdfMissing').addEventListener('click', baixarPdfFaltantes);
+renderCalendar();
+
+function semAcentos(text){
+  return String(text).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+}
+function carregarSpritePDF(url){
+  return fetch(url).then(r=>r.blob()).then(blob=>new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result); reader.onerror=reject; reader.readAsDataURL(blob);
+  })).catch(()=>null);
+}
+async function salvarPDFBonito(titulo,itens,nomeArquivo){
+  if(!window.jspdf || !window.jspdf.jsPDF){alert('A biblioteca de PDF ainda está carregando. Tente novamente em alguns segundos.');return;}
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+  const margem=12, largura=186, cardW=89, cardH=29, gap=8;
+  const sprites=await Promise.all(itens.map(item=>carregarSpritePDF(tmDiscSprite(item.type||'normal'))));
+  let pagina=0;
+  function cabecalho(){
+    pagina++;
+    doc.setFillColor(100,16,31); doc.rect(0,0,210,28,'F');
+    doc.setFillColor(255,211,90); doc.rect(0,25,210,3,'F');
+    doc.setTextColor(255,240,194); doc.setFontSize(16); doc.text(semAcentos('POKEMON TRAINER LAB'),margem,11);
+    doc.setFontSize(11); doc.text(semAcentos(titulo),margem,20);
+    doc.setTextColor(38,57,47); doc.setFontSize(9);
+    doc.text(semAcentos('Calendario oficial IdleDex · '+formatarData(hojeBrasilia())+' · Pagina '+pagina),margem,35);
+  }
+  cabecalho();
+  let y=42;
+  itens.forEach((item,i)=>{
+    if(i>0 && i%2===0) y+=cardH+6;
+    if(y+cardH>286){doc.addPage();cabecalho();y=42;}
+    const col=i%2, x=margem+col*(cardW+gap);
+    doc.setFillColor(255,248,214); doc.setDrawColor(100,16,31); doc.setLineWidth(.7); doc.roundedRect(x,y,cardW,cardH,2,2,'FD');
+    if(sprites[i]){try{doc.addImage(sprites[i],'PNG',x+4,y+7,15,15);}catch(e){}}
+    doc.setTextColor(100,16,31); doc.setFontSize(10); doc.text(semAcentos('TM '+item.nome),x+22,y+9,{maxWidth:cardW-26});
+    doc.setTextColor(38,57,47); doc.setFontSize(8); doc.text(semAcentos('Tipo: '+(TYPE_LABELS[item.type]||item.type||'Normal')),x+22,y+16,{maxWidth:cardW-26});
+    doc.setTextColor(186,24,49); doc.setFontSize(8); doc.text(semAcentos(item.data||'Hoje'),x+22,y+23,{maxWidth:cardW-26});
+  });
+  doc.setTextColor(100,16,31); doc.setFontSize(8); doc.text(semAcentos('Total: '+itens.length+' TM(s)'),margem,292);
+  doc.save(nomeArquivo);
+}
+async function baixarPdfHoje(){
+  const hoje=hojeBrasilia(), idx=cicloIndex(hoje), tms=CYCLE[idx]||[];
+  const itens=tms.map(nome=>{const tm=TM_MAP.get(nome.toLowerCase().replace(/[^a-z0-9]/g,''));return {nome,type:tm?.type,data:'Hoje · '+formatarData(hoje)};});
+  await salvarPDFBonito('TMs na vitrine de hoje',itens,'tms-de-hoje.pdf');
+}
+async function baixarPdfFaltantes(){
+  const hoje=hojeBrasilia(), idxHoje=cicloIndex(hoje), seen=new Set(), itens=[];
+  for(let i=0;i<30;i++){
+    const data=new Date(hoje.getTime()+i*86400000);
+    const tms=CYCLE[(idxHoje+i)%20]||[];
+    tms.forEach(nome=>{
+      const key=nome.toLowerCase().replace(/[^a-z0-9]/g,'');
+      if(!myTMs.has(key)&&!seen.has(key)){
+        seen.add(key); const tm=TM_MAP.get(key);
+        itens.push({nome,type:tm?.type,data:i===0?'Hoje':formatarData(data)});
+      }
+    });
+  }
+  await salvarPDFBonito('TMs que ainda faltam',itens,'tms-faltantes.pdf');
+}
+
+// Modal Login
+$('#btnLogin').onclick=()=>$('#loginModal').classList.remove('hidden');
+$('#closeLogin').onclick=()=>$('#loginModal').classList.add('hidden');
+$('#loginSubmit').onclick=()=>{
+  $('#loginMsg').textContent=$('#loginNick').value?'Login pronto para integração com sua conta.':'Digite seu nickname.';
+};
+
+
+// PWA: instalação e funcionamento offline do aplicativo.
+let deferredInstallPrompt = null;
+const btnInstall = document.getElementById('btnInstall');
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  btnInstall?.classList.remove('hidden');
+});
+btnInstall?.addEventListener('click', async () => {
+  if (!deferredInstallPrompt) {
+    alert('No Android/Chrome, abra o menu do navegador e escolha “Instalar aplicativo”. No iPhone, use Compartilhar > Adicionar à Tela de Início.');
+    return;
+  }
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  btnInstall.classList.add('hidden');
+});
+window.addEventListener('appinstalled', () => btnInstall?.classList.add('hidden'));
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+
+</script></body>
+</html>
